@@ -2,11 +2,13 @@
 
 import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { Header } from "@/components";
+import { GlobalSeekBar } from "@/components/GlobalSeekBar";
 import { DockviewWorkspace, DockviewProvider } from "@/components/DockviewWorkspace";
 import { useStore } from "@/store/useStore";
 import type { Sample } from "@/types";
 import {
   fetchDataset,
+  postCurationFilter,
   fetchSamples,
   fetchSamplesBatch,
   fetchLassoSelection,
@@ -36,10 +38,12 @@ export default function Home() {
     lassoIsLoading,
     setLassoResults,
     labelFilter,
+    curationQuery,
   } = useStore();
 
   const [loadingMore, setLoadingMore] = useState(false);
   const labelFilterRef = useRef<string | null>(labelFilter ?? null);
+  const curationQueryRef = useRef(curationQuery);
 
   // Initial data load - runs once on mount
   // Store setters are stable and don't need to be in deps
@@ -97,6 +101,7 @@ export default function Home() {
   useEffect(() => {
     if (labelFilterRef.current === labelFilter) return;
     if (isLassoSelection) return;
+    if (curationQuery) return;
 
     labelFilterRef.current = labelFilter ?? null;
 
@@ -116,7 +121,60 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, [isLassoSelection, labelFilter, setSamples]);
+  }, [curationQuery, isLassoSelection, labelFilter, setSamples]);
+
+  // Refetch samples when curation filters are applied (non-lasso mode)
+  useEffect(() => {
+    if (!curationQuery) return;
+    if (isLassoSelection) return;
+
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const res = await postCurationFilter({
+          ...curationQuery,
+          offset: 0,
+          limit: SAMPLES_PER_PAGE,
+        });
+        if (cancelled) return;
+        setSamples(res.samples, res.total);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("Failed to load curation-filtered samples:", err);
+      }
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [curationQuery, isLassoSelection, setSamples]);
+
+  // When curation filters are cleared, restore standard paginated samples.
+  useEffect(() => {
+    const previous = curationQueryRef.current;
+    curationQueryRef.current = curationQuery;
+
+    if (!previous || curationQuery !== null) return;
+    if (isLassoSelection) return;
+
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const res = await fetchSamples(0, SAMPLES_PER_PAGE, labelFilter ?? undefined);
+        if (cancelled) return;
+        setSamples(res.samples, res.total);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("Failed to restore samples after clearing curation filters:", err);
+      }
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [curationQuery, isLassoSelection, labelFilter, setSamples]);
 
   // Fetch initial lasso selection page when a new lasso query begins.
   useEffect(() => {
@@ -175,6 +233,25 @@ export default function Home() {
       return;
     }
 
+    if (curationQuery) {
+      if (samplesLoaded >= totalSamples) return;
+
+      setLoadingMore(true);
+      try {
+        const res = await postCurationFilter({
+          ...curationQuery,
+          offset: samplesLoaded,
+          limit: SAMPLES_PER_PAGE,
+        });
+        appendSamples(res.samples);
+      } catch (err) {
+        console.error("Failed to load more curation-filtered samples:", err);
+      } finally {
+        setLoadingMore(false);
+      }
+      return;
+    }
+
     if (samplesLoaded >= totalSamples) return;
 
     setLoadingMore(true);
@@ -198,6 +275,7 @@ export default function Home() {
     totalSamples,
     setLassoResults,
     labelFilter,
+    curationQuery,
   ]);
 
   const displayedSamples = useMemo(() => {
@@ -236,7 +314,7 @@ export default function Home() {
             <div className="text-destructive text-lg mb-2">Error</div>
             <div className="text-muted-foreground">{error}</div>
             <p className="text-muted-foreground mt-4 text-sm">
-              Make sure the HyperView backend is running on port 6262.
+              Make sure the HyperView backend is running on port 6263.
             </p>
           </div>
         </div>
@@ -266,6 +344,7 @@ export default function Home() {
     >
       <div className="h-screen flex flex-col bg-background">
         <Header />
+        <GlobalSeekBar />
 
         {/* Main content - dockable panels */}
         <div className="flex-1 bg-background overflow-hidden">

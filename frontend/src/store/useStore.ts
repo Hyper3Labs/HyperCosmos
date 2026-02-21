@@ -1,6 +1,30 @@
 import { create } from "zustand";
-import type { DatasetInfo, EmbeddingsData, Sample } from "@/types";
+import type {
+  CurationFilterRequest,
+  DatasetInfo,
+  EmbeddingsData,
+  Sample,
+  VideoAnnotation,
+} from "@/types";
 import { normalizeLabel } from "@/lib/labelColors";
+
+type SelectionSource = "scatter" | "grid" | "lasso" | "label" | "curation" | null;
+
+export interface CurationFilterState {
+  minAestheticScore: number;
+  minMotionScore: number;
+  maxCosineSimilarity: number;
+  captionQuery: string;
+  dedupStatus: "all" | "kept" | "removed" | "unknown";
+}
+
+const DEFAULT_CURATION_FILTERS: CurationFilterState = {
+  minAestheticScore: 0,
+  minMotionScore: 0,
+  maxCosineSimilarity: 1,
+  captionQuery: "",
+  dedupStatus: "all",
+};
 
 function computeLabelSelection(embeddings: EmbeddingsData, label: string): Set<string> {
   const target = normalizeLabel(label);
@@ -14,7 +38,6 @@ function computeLabelSelection(embeddings: EmbeddingsData, label: string): Set<s
 }
 
 interface AppState {
-  // Panel visibility (for header toggles)
   leftPanelOpen: boolean;
   rightPanelOpen: boolean;
   bottomPanelOpen: boolean;
@@ -22,41 +45,33 @@ interface AppState {
   setRightPanelOpen: (open: boolean) => void;
   setBottomPanelOpen: (open: boolean) => void;
 
-  // Dataset info
   datasetInfo: DatasetInfo | null;
   setDatasetInfo: (info: DatasetInfo) => void;
 
-  // Samples
   samples: Sample[];
   totalSamples: number;
-  // Number of samples loaded via offset/limit pagination (excludes ad-hoc fetched samples)
   samplesLoaded: number;
   setSamples: (samples: Sample[], total: number) => void;
   appendSamples: (samples: Sample[]) => void;
   addSamplesIfMissing: (samples: Sample[]) => void;
 
-  // Embeddings (cached per layout key)
   embeddingsByLayoutKey: Record<string, EmbeddingsData>;
   setEmbeddingsForLayout: (layoutKey: string, data: EmbeddingsData) => void;
 
-  // Active layout (for sidebar context)
   activeLayoutKey: string | null;
   setActiveLayoutKey: (layoutKey: string | null) => void;
 
-  // Label filter (sidebar-driven)
   labelFilter: string | null;
   setLabelFilter: (label: string | null) => void;
 
-  // Selection
   selectedIds: Set<string>;
   isLassoSelection: boolean;
-  selectionSource: "scatter" | "grid" | "lasso" | "label" | null;
-  setSelectedIds: (ids: Set<string>, source?: "scatter" | "grid" | "label") => void;
+  selectionSource: SelectionSource;
+  setSelectedIds: (ids: Set<string>, source?: "scatter" | "grid" | "label" | "curation") => void;
   toggleSelection: (id: string) => void;
   addToSelection: (ids: string[]) => void;
   clearSelection: () => void;
 
-  // Lasso selection (server-driven)
   lassoQuery: { layoutKey: string; polygon: number[] } | null;
   lassoSamples: Sample[];
   lassoTotal: number;
@@ -65,21 +80,37 @@ interface AppState {
   setLassoResults: (samples: Sample[], total: number, append?: boolean) => void;
   clearLassoSelection: () => void;
 
-  // Hover state
+  activeVideoId: string | null;
+  setActiveVideoId: (id: string | null) => void;
+  globalSeekTime: number;
+  setGlobalSeekTime: (seconds: number) => void;
+  isTimelinePlaying: boolean;
+  setTimelinePlaying: (playing: boolean) => void;
+  videoDurations: Record<string, number>;
+  setVideoDuration: (sampleId: string, duration: number) => void;
+  previewVideoId: string | null;
+  setPreviewVideoId: (sampleId: string | null) => void;
+
+  curationFilters: CurationFilterState;
+  setCurationFilters: (patch: Partial<CurationFilterState>) => void;
+  resetCurationFilters: () => void;
+  curationQuery: CurationFilterRequest | null;
+  setCurationQuery: (query: CurationFilterRequest | null) => void;
+
+  annotationCache: Record<string, VideoAnnotation>;
+  cacheAnnotation: (sampleId: string, annotation: VideoAnnotation) => void;
+
   hoveredId: string | null;
   setHoveredId: (id: string | null) => void;
 
-  // Loading states
   isLoading: boolean;
   setIsLoading: (loading: boolean) => void;
 
-  // Error state
   error: string | null;
   setError: (error: string | null) => void;
 }
 
-export const useStore = create<AppState>((set, get) => ({
-  // Panel visibility (for header toggles)
+export const useStore = create<AppState>((set) => ({
   leftPanelOpen: false,
   rightPanelOpen: false,
   bottomPanelOpen: false,
@@ -87,11 +118,9 @@ export const useStore = create<AppState>((set, get) => ({
   setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
   setBottomPanelOpen: (open) => set({ bottomPanelOpen: open }),
 
-  // Dataset info
   datasetInfo: null,
   setDatasetInfo: (info) => set({ datasetInfo: info }),
 
-  // Samples
   samples: [],
   totalSamples: 0,
   samplesLoaded: 0,
@@ -100,10 +129,7 @@ export const useStore = create<AppState>((set, get) => ({
     set((state) => {
       const existingIds = new Set(state.samples.map((s) => s.id));
       const toAdd = newSamples.filter((s) => !existingIds.has(s.id));
-
-      // Advance pagination cursor by what the API returned (even if some IDs were prefetched).
       const samplesLoaded = state.samplesLoaded + newSamples.length;
-
       if (toAdd.length === 0) return { samplesLoaded };
       return { samples: [...state.samples, ...toAdd], samplesLoaded };
     }),
@@ -115,7 +141,6 @@ export const useStore = create<AppState>((set, get) => ({
       return { samples: [...state.samples, ...toAdd] };
     }),
 
-  // Embeddings
   embeddingsByLayoutKey: {},
   setEmbeddingsForLayout: (layoutKey, data) =>
     set((state) => {
@@ -135,7 +160,6 @@ export const useStore = create<AppState>((set, get) => ({
       };
     }),
 
-  // Active layout
   activeLayoutKey: null,
   setActiveLayoutKey: (layoutKey) =>
     set((state) => {
@@ -160,7 +184,6 @@ export const useStore = create<AppState>((set, get) => ({
       };
     }),
 
-  // Label filter
   labelFilter: null,
   setLabelFilter: (label) =>
     set((state) => {
@@ -185,19 +208,26 @@ export const useStore = create<AppState>((set, get) => ({
       return nextState;
     }),
 
-  // Selection
   selectedIds: new Set<string>(),
   isLassoSelection: false,
   selectionSource: null,
   setSelectedIds: (ids, source = "grid") =>
-    set({
-      selectedIds: ids,
-      selectionSource: ids.size > 0 ? source : null,
-      isLassoSelection: false,
-      lassoQuery: null,
-      lassoSamples: [],
-      lassoTotal: 0,
-      lassoIsLoading: false,
+    set((state) => {
+      const nextActive =
+        ids.size > 0 && source !== "label"
+          ? (Array.from(ids)[0] ?? state.activeVideoId)
+          : state.activeVideoId;
+
+      return {
+        selectedIds: ids,
+        selectionSource: ids.size > 0 ? source : null,
+        isLassoSelection: false,
+        lassoQuery: null,
+        lassoSamples: [],
+        lassoTotal: 0,
+        lassoIsLoading: false,
+        activeVideoId: nextActive,
+      };
     }),
   toggleSelection: (id) =>
     set((state) => {
@@ -207,7 +237,6 @@ export const useStore = create<AppState>((set, get) => ({
       } else {
         newSet.add(id);
       }
-      // Manual selection from image grid, not lasso
       return {
         selectedIds: newSet,
         selectionSource: newSet.size > 0 ? "grid" : null,
@@ -216,13 +245,16 @@ export const useStore = create<AppState>((set, get) => ({
         lassoSamples: [],
         lassoTotal: 0,
         lassoIsLoading: false,
+        activeVideoId:
+          newSet.size > 0
+            ? (newSet.has(id) ? id : (Array.from(newSet)[0] ?? state.activeVideoId))
+            : state.activeVideoId,
       };
     }),
   addToSelection: (ids) =>
     set((state) => {
       const newSet = new Set(state.selectedIds);
       ids.forEach((id) => newSet.add(id));
-      // Manual selection from image grid, not lasso
       return {
         selectedIds: newSet,
         selectionSource: newSet.size > 0 ? "grid" : null,
@@ -231,6 +263,7 @@ export const useStore = create<AppState>((set, get) => ({
         lassoSamples: [],
         lassoTotal: 0,
         lassoIsLoading: false,
+        activeVideoId: ids[ids.length - 1] ?? state.activeVideoId,
       };
     }),
   clearSelection: () =>
@@ -244,7 +277,6 @@ export const useStore = create<AppState>((set, get) => ({
       lassoIsLoading: false,
     }),
 
-  // Lasso selection (server-driven)
   lassoQuery: null,
   lassoSamples: [],
   lassoTotal: 0,
@@ -275,15 +307,54 @@ export const useStore = create<AppState>((set, get) => ({
       lassoIsLoading: false,
     }),
 
-  // Hover
+  activeVideoId: null,
+  setActiveVideoId: (id) => set({ activeVideoId: id }),
+  globalSeekTime: 0,
+  setGlobalSeekTime: (seconds) => set({ globalSeekTime: Math.max(0, seconds) }),
+  isTimelinePlaying: false,
+  setTimelinePlaying: (playing) => set({ isTimelinePlaying: playing }),
+  videoDurations: {},
+  setVideoDuration: (sampleId, duration) =>
+    set((state) => ({
+      videoDurations: {
+        ...state.videoDurations,
+        [sampleId]: Math.max(0, duration),
+      },
+    })),
+  previewVideoId: null,
+  setPreviewVideoId: (sampleId) => set({ previewVideoId: sampleId }),
+
+  curationFilters: DEFAULT_CURATION_FILTERS,
+  setCurationFilters: (patch) =>
+    set((state) => ({ curationFilters: { ...state.curationFilters, ...patch } })),
+  resetCurationFilters: () => set({ curationFilters: { ...DEFAULT_CURATION_FILTERS }, curationQuery: null }),
+  curationQuery: null,
+  setCurationQuery: (query) =>
+    set({
+      curationQuery: query,
+      isLassoSelection: false,
+      lassoQuery: null,
+      lassoSamples: [],
+      lassoTotal: 0,
+      lassoIsLoading: false,
+      selectionSource: query ? "curation" : null,
+    }),
+
+  annotationCache: {},
+  cacheAnnotation: (sampleId, annotation) =>
+    set((state) => ({
+      annotationCache: {
+        ...state.annotationCache,
+        [sampleId]: annotation,
+      },
+    })),
+
   hoveredId: null,
   setHoveredId: (id) => set({ hoveredId: id }),
 
-  // Loading
   isLoading: false,
   setIsLoading: (loading) => set({ isLoading: loading }),
 
-  // Error
   error: null,
   setError: (error) => set({ error }),
 }));

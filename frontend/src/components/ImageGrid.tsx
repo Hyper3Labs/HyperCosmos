@@ -299,7 +299,7 @@ export function ImageGrid({ samples, onLoadMore, hasMore }: ImageGridProps) {
                           />
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center">
-                            <span className="text-muted-foreground text-xs">No image</span>
+                            <span className="text-muted-foreground text-xs">No preview</span>
                           </div>
                         )}
 
