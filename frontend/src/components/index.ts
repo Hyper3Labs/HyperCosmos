@@ -1,11 +1,15 @@
 export { ImageGrid } from "./ImageGrid";
+export { VideoGrid } from "./VideoGrid";
 export { ScatterPanel } from "./ScatterPanel";
 export { DockviewWorkspace } from "./DockviewWorkspace";
 export { Header } from "./Header";
+export { GlobalSeekBar } from "./GlobalSeekBar";
 export { Panel, PanelFooter } from "./Panel";
 export { PanelHeader } from "./PanelHeader";
 export { PanelTitle } from "./PanelTitle";
 export { PanelContextBar } from "./PanelContextBar";
 export { ExplorerPanel } from "./ExplorerPanel";
 export { PlaceholderPanel } from "./PlaceholderPanel";
+export { VideoPanel } from "./VideoPanel";
+export { CurationPanel } from "./CurationPanel";
 export * from "./icons";

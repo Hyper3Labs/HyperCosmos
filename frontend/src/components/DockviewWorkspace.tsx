@@ -18,15 +18,17 @@ import {
   type IWatermarkPanelProps,
   themeAbyss,
 } from "dockview";
-import { Circle, Disc, Grid3X3 } from "lucide-react";
+import { Circle, Disc, Film, Grid3X3, SlidersHorizontal } from "lucide-react";
 
 import type { Geometry, Sample } from "@/types";
 import { useStore } from "@/store/useStore";
 import { findLayoutByGeometry } from "@/lib/layouts";
-import { ImageGrid } from "./ImageGrid";
+import { VideoGrid } from "./VideoGrid";
 import { ScatterPanel } from "./ScatterPanel";
 import { ExplorerPanel } from "./ExplorerPanel";
 import { PlaceholderPanel } from "./PlaceholderPanel";
+import { VideoPanel } from "./VideoPanel";
+import { CurationPanel } from "./CurationPanel";
 import { HyperViewLogo } from "./icons";
 import { PanelTitle } from "./PanelTitle";
 
@@ -36,6 +38,8 @@ const LAYOUT_STORAGE_KEY = "hyperview:dockview-layout:v4";
 const PANEL = {
   EXPLORER: "explorer",
   GRID: "grid",
+  VIDEO: "video",
+  CURATION: "curation",
   SCATTER_EUCLIDEAN: "scatter-euclidean",
   SCATTER_POINCARE: "scatter-poincare",
   SCATTER_DEFAULT: "scatter-default",
@@ -45,13 +49,17 @@ const PANEL = {
 
 const CENTER_PANEL_IDS = [
   PANEL.GRID,
+  PANEL.VIDEO,
+  PANEL.CURATION,
   PANEL.SCATTER_EUCLIDEAN,
   PANEL.SCATTER_POINCARE,
   PANEL.SCATTER_DEFAULT,
 ] as const;
 
 export const CENTER_PANEL_DEFS = [
-  { id: PANEL.GRID, label: "Samples", icon: Grid3X3 },
+  { id: PANEL.GRID, label: "Clip Previews", icon: Grid3X3 },
+  { id: PANEL.VIDEO, label: "Video", icon: Film },
+  { id: PANEL.CURATION, label: "Curation", icon: SlidersHorizontal },
   { id: PANEL.SCATTER_EUCLIDEAN, label: "Euclidean", icon: Circle },
   { id: PANEL.SCATTER_POINCARE, label: "Hyperbolic", icon: Disc },
 ] as const;
@@ -164,8 +172,30 @@ export function useDockviewApi() {
           api.addPanel({
             id: PANEL.GRID,
             component: "grid",
-            title: "Samples",
+            title: "Clip Previews",
             tabComponent: "samplesTab",
+            renderer: "always",
+            ...baseOptions,
+          });
+          break;
+
+        case PANEL.VIDEO:
+          api.addPanel({
+            id: PANEL.VIDEO,
+            component: "video",
+            title: "Video",
+            tabComponent: "videoTab",
+            renderer: "always",
+            ...baseOptions,
+          });
+          break;
+
+        case PANEL.CURATION:
+          api.addPanel({
+            id: PANEL.CURATION,
+            component: "curation",
+            title: "Curation",
+            tabComponent: "curationTab",
             renderer: "always",
             ...baseOptions,
           });
@@ -368,11 +398,19 @@ const SamplesTab = React.memo(function SamplesTab(props: IDockviewPanelHeaderPro
   return <TabWithIcon {...props} icon={<Grid3X3 className="h-3.5 w-3.5" />} />;
 });
 
+const VideoTab = React.memo(function VideoTab(props: IDockviewPanelHeaderProps) {
+  return <TabWithIcon {...props} icon={<Film className="h-3.5 w-3.5" />} />;
+});
+
+const CurationTab = React.memo(function CurationTab(props: IDockviewPanelHeaderProps) {
+  return <TabWithIcon {...props} icon={<SlidersHorizontal className="h-3.5 w-3.5" />} />;
+});
+
 // Grid panel uses context to get samples
 const GridDockPanel = React.memo(function GridDockPanel() {
   const ctx = useDockviewContext();
   return (
-    <ImageGrid
+    <VideoGrid
       samples={ctx.samples}
       onLoadMore={ctx.onLoadMore}
       hasMore={ctx.hasMore}
@@ -396,6 +434,16 @@ const PlaceholderDockPanel = React.memo(function PlaceholderDockPanel(
   return <PlaceholderPanel onClose={handleClose} />;
 });
 
+const VideoDockPanel = React.memo(function VideoDockPanel(
+  props: IDockviewPanelProps<{ sampleId?: string }>
+) {
+  return <VideoPanel sampleId={props.params?.sampleId} />;
+});
+
+const CurationDockPanel = React.memo(function CurationDockPanel() {
+  return <CurationPanel />;
+});
+
 // Watermark shown when dock is empty - just the logo, no text
 const Watermark = React.memo(function Watermark(_props: IWatermarkPanelProps) {
   return (
@@ -410,6 +458,8 @@ const Watermark = React.memo(function Watermark(_props: IWatermarkPanelProps) {
 // Stable components object - never changes
 const COMPONENTS = {
   grid: GridDockPanel,
+  video: VideoDockPanel,
+  curation: CurationDockPanel,
   scatter: ScatterDockPanel,
   explorer: ExplorerDockPanel,
   placeholder: PlaceholderDockPanel,
@@ -420,6 +470,8 @@ const TAB_COMPONENTS = {
   euclideanTab: EuclideanTab,
   hyperbolicTab: HyperbolicTab,
   samplesTab: SamplesTab,
+  videoTab: VideoTab,
+  curationTab: CurationTab,
 };
 
 // -----------------------------------------------------------------------------
@@ -500,8 +552,34 @@ export function DockviewWorkspace() {
         api.addPanel({
           id: PANEL.GRID,
           component: "grid",
-          title: "Samples",
+          title: "Clip Previews",
           tabComponent: "samplesTab",
+          renderer: "always",
+        });
+
+      api.getPanel(PANEL.VIDEO) ??
+        api.addPanel({
+          id: PANEL.VIDEO,
+          component: "video",
+          title: "Video",
+          tabComponent: "videoTab",
+          position: {
+            referencePanel: gridPanel.id,
+            direction: "within",
+          },
+          renderer: "always",
+        });
+
+      api.getPanel(PANEL.CURATION) ??
+        api.addPanel({
+          id: PANEL.CURATION,
+          component: "curation",
+          title: "Curation",
+          tabComponent: "curationTab",
+          position: {
+            referencePanel: gridPanel.id,
+            direction: "within",
+          },
           renderer: "always",
         });
 

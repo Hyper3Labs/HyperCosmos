@@ -47,7 +47,7 @@ This will:
 1. Load 500 samples from CIFAR-100
 2. Compute CLIP embeddings
 3. Generate Euclidean and Poincaré visualizations
-4. Start the server at **http://127.0.0.1:6262**
+4. Start the server at **http://127.0.0.1:6263**
 
 ### Python API
 
@@ -72,7 +72,7 @@ dataset.compute_embeddings(model="openai/clip-vit-base-patch32")
 dataset.compute_visualization()
 
 # Launch the UI
-hv.launch(dataset)  # Opens http://127.0.0.1:6262
+hv.launch(dataset, port=6263)  # Opens http://127.0.0.1:6263
 ```
 
 ### Google Colab

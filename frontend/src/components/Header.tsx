@@ -47,9 +47,9 @@ import {
   useColorSettings,
 } from "@/store/useColorSettings";
 
-const PANEL_CONFIG = CENTER_PANEL_DEFS;
 const GITHUB_URL = "https://github.com/Hyper3Labs/HyperView";
 const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL ?? "https://discord.gg/Qf2pXtY4Vf";
+const PANEL_CONFIG = CENTER_PANEL_DEFS;
 
 export function Header() {
   const { datasetInfo, leftPanelOpen, rightPanelOpen, bottomPanelOpen } = useStore();
@@ -173,7 +173,7 @@ export function Header() {
                       >
                         <span className="flex-1 truncate">{datasetInfo.name}</span>
                         <span className="text-[10px] text-muted-foreground ml-2">
-                          {datasetInfo.num_samples.toLocaleString()} samples
+                          {datasetInfo.num_samples.toLocaleString()} clips
                         </span>
                         <Check className="h-3 w-3 ml-2 text-primary" />
                       </CommandItem>

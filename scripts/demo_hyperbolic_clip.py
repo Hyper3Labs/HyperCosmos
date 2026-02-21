@@ -31,9 +31,9 @@ def main() -> None:
     hyper_space = dataset.compute_embeddings(model=HYPER_MODELS_MODEL_ID)
     dataset.compute_visualization(space_key=hyper_space, geometry="poincare")
 
-    print("Launching at http://127.0.0.1:6262")
+    print("Launching at http://127.0.0.1:6263")
 
-    hv.launch(dataset, open_browser=True)
+    hv.launch(dataset, open_browser=True, port=6263)
 
 
 if __name__ == "__main__":

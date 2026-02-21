@@ -1,6 +1,15 @@
-import type { DatasetInfo, EmbeddingsData, Sample, SamplesResponse } from "@/types";
+import type {
+  CurationFilterRequest,
+  CurationFilterResponse,
+  CurationStats,
+  DatasetInfo,
+  EmbeddingsData,
+  Sample,
+  SamplesResponse,
+  VideoAnnotation,
+} from "@/types";
 
-const API_BASE = process.env.NODE_ENV === "development" ? "http://127.0.0.1:6262" : "";
+const API_BASE = process.env.NODE_ENV === "development" ? "http://127.0.0.1:6263" : "";
 
 export async function fetchDataset(): Promise<DatasetInfo> {
   const res = await fetch(`${API_BASE}/api/dataset`);
@@ -98,6 +107,43 @@ export async function fetchLassoSelection(args: {
   });
   if (!res.ok) {
     throw new Error(`Failed to fetch lasso selection: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export function getVideoUrl(sampleId: string): string {
+  return `${API_BASE}/api/video/${sampleId}`;
+}
+
+export async function fetchAnnotations(sampleId: string): Promise<VideoAnnotation> {
+  const res = await fetch(`${API_BASE}/api/annotations/${sampleId}`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch annotations: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchCurationStats(): Promise<CurationStats> {
+  const res = await fetch(`${API_BASE}/api/curation/stats`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch curation stats: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function postCurationFilter(
+  request: CurationFilterRequest
+): Promise<CurationFilterResponse> {
+  const res = await fetch(`${API_BASE}/api/curation/filter`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to filter curation samples: ${res.statusText}`);
   }
   return res.json();
 }
