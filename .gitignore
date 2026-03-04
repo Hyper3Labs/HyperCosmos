@@ -63,7 +63,6 @@ scripts_ignored/
 
 # AI Context (Agent files)
 .claude/
-context/
 CLAUDE.md
 TASKS.md
 TESTS.md
