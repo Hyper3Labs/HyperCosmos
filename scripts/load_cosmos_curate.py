@@ -32,7 +32,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import hyperview as hv
-from hyperview.core.sample import Sample
+from hyperview.core.sample import SAMPLE_TAGS_METADATA_KEY, Sample, normalize_tags
 from hyperview.storage.schema import make_layout_key
 
 
@@ -403,6 +403,73 @@ def _build_clip_records(
     return records
 
 
+def _score_bucket(value: Any, *, prefix: str) -> str | None:
+    if not isinstance(value, (int, float)):
+        return None
+
+    score = float(value)
+    if not np.isfinite(score):
+        return None
+
+    if score >= 7.0:
+        return f"{prefix}/high"
+    if score >= 4.0:
+        return f"{prefix}/medium"
+    return f"{prefix}/low"
+
+
+def _bootstrap_clip_tags(metadata: dict[str, Any]) -> list[str]:
+    tags: list[str] = []
+
+    dedup_status = metadata.get("dedup_status")
+    if dedup_status in {"kept", "removed", "unknown"}:
+        tags.append(f"dedup/{dedup_status}")
+
+    has_caption = bool(metadata.get("has_caption"))
+    tags.append("caption/present" if has_caption else "caption/missing")
+
+    if bool(metadata.get("preview_is_placeholder")):
+        tags.append("preview/placeholder")
+    else:
+        tags.append("preview/real")
+
+    aesthetic_bucket = _score_bucket(metadata.get("aesthetic_score"), prefix="aesthetic")
+    if aesthetic_bucket:
+        tags.append(aesthetic_bucket)
+
+    motion_bucket = _score_bucket(metadata.get("motion_score"), prefix="motion")
+    if motion_bucket:
+        tags.append(motion_bucket)
+
+    cosine = metadata.get("cosine_sim_score")
+    if isinstance(cosine, (int, float)) and np.isfinite(float(cosine)):
+        similarity = float(cosine)
+        if similarity >= 0.95:
+            tags.append("duplicate/high-confidence")
+        elif similarity >= 0.9:
+            tags.append("duplicate/possible")
+
+    if dedup_status == "removed":
+        tags.append("review/rejected")
+    elif dedup_status == "kept":
+        tags.append("review/candidate")
+    else:
+        tags.append("review/needs-review")
+
+    if not has_caption:
+        tags.append("review/needs-caption")
+
+    if aesthetic_bucket == "aesthetic/low" or motion_bucket == "motion/low":
+        tags.append("quality/low")
+
+    return normalize_tags(tags)
+
+
+def _seed_sample_tags(records: list[ClipRecord]) -> None:
+    for record in records:
+        record.metadata[SAMPLE_TAGS_METADATA_KEY] = _bootstrap_clip_tags(record.metadata)
+
+
 def _extract_dimensions(metadata: dict[str, Any]) -> tuple[int | None, int | None]:
     dims = metadata.get("dimensions")
     if not isinstance(dims, (list, tuple)) or len(dims) < 2:
@@ -644,6 +711,8 @@ def main() -> None:
     )
     if not records:
         raise RuntimeError("No clip samples loaded from split output")
+
+    _seed_sample_tags(records)
 
     dataset = hv.Dataset(args.dataset_name, persist=args.persist)
     samples: list[Sample] = []

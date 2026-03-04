@@ -2,7 +2,6 @@
 
 import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { Header } from "@/components";
-import { GlobalSeekBar } from "@/components/GlobalSeekBar";
 import { DockviewWorkspace, DockviewProvider } from "@/components/DockviewWorkspace";
 import { useStore } from "@/store/useStore";
 import type { Sample } from "@/types";
@@ -15,6 +14,7 @@ import {
 } from "@/lib/api";
 
 const SAMPLES_PER_PAGE = 100;
+const LASSO_SELECTION_FETCH_LIMIT = 2000;
 
 export default function Home() {
   const {
@@ -34,7 +34,6 @@ export default function Home() {
     selectionSource,
     lassoQuery,
     lassoSamples,
-    lassoTotal,
     lassoIsLoading,
     setLassoResults,
     labelFilter,
@@ -190,11 +189,12 @@ export default function Home() {
           layoutKey: lassoQuery.layoutKey,
           polygon: lassoQuery.polygon,
           offset: 0,
-          limit: SAMPLES_PER_PAGE,
+          limit: LASSO_SELECTION_FETCH_LIMIT,
           signal: abort.signal,
         });
         if (abort.signal.aborted) return;
         setLassoResults(res.samples, res.total, false);
+        addSamplesIfMissing(res.samples);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         console.error("Failed to fetch lasso selection:", err);
@@ -205,33 +205,11 @@ export default function Home() {
     run();
 
     return () => abort.abort();
-  }, [isLassoSelection, lassoIsLoading, lassoQuery, setLassoResults]);
+  }, [addSamplesIfMissing, isLassoSelection, lassoIsLoading, lassoQuery, setLassoResults]);
 
   // Load more samples
   const loadMore = useCallback(async () => {
     if (loadingMore) return;
-
-    if (isLassoSelection) {
-      if (!lassoQuery) return;
-      if (lassoIsLoading) return;
-      if (!lassoIsLoading && lassoSamples.length >= lassoTotal) return;
-
-      setLoadingMore(true);
-      try {
-        const res = await fetchLassoSelection({
-          layoutKey: lassoQuery.layoutKey,
-          polygon: lassoQuery.polygon,
-          offset: lassoSamples.length,
-          limit: SAMPLES_PER_PAGE,
-        });
-        setLassoResults(res.samples, res.total, true);
-      } catch (err) {
-        console.error("Failed to load more lasso samples:", err);
-      } finally {
-        setLoadingMore(false);
-      }
-      return;
-    }
 
     if (curationQuery) {
       if (samplesLoaded >= totalSamples) return;
@@ -266,26 +244,21 @@ export default function Home() {
   }, [
     loadingMore,
     appendSamples,
-    isLassoSelection,
-    lassoIsLoading,
-    lassoQuery,
-    lassoSamples.length,
-    lassoTotal,
     samplesLoaded,
     totalSamples,
-    setLassoResults,
     labelFilter,
     curationQuery,
   ]);
 
   const displayedSamples = useMemo(() => {
-    if (isLassoSelection) return lassoSamples;
-
     // When a selection comes from the scatter plot, bring selected samples to the top
     // so the user immediately sees what they clicked.
-    if (selectionSource === "scatter" && selectedIds.size > 0) {
+    if ((selectionSource === "scatter" || selectionSource === "lasso") && selectedIds.size > 0) {
       const byId = new Map<string, Sample>();
       for (const s of samples) byId.set(s.id, s);
+      if (selectionSource === "lasso") {
+        for (const s of lassoSamples) byId.set(s.id, s);
+      }
 
       const pinned: Sample[] = [];
       for (const id of selectedIds) {
@@ -294,16 +267,17 @@ export default function Home() {
       }
 
       if (pinned.length > 0) {
-        const rest = samples.filter((s) => !selectedIds.has(s.id));
+        const pinnedIds = new Set(pinned.map((s) => s.id));
+        const rest = samples.filter((s) => !pinnedIds.has(s.id));
         return [...pinned, ...rest];
       }
     }
 
     return samples;
-  }, [isLassoSelection, lassoSamples, samples, selectedIds, selectionSource]);
+  }, [lassoSamples, samples, selectedIds, selectionSource]);
 
-  const displayedTotal = isLassoSelection ? lassoTotal : totalSamples;
-  const displayedHasMore = isLassoSelection ? displayedSamples.length < displayedTotal : samplesLoaded < totalSamples;
+  const displayedTotal = totalSamples;
+  const displayedHasMore = samplesLoaded < totalSamples;
 
   if (error) {
     return (
@@ -344,7 +318,6 @@ export default function Home() {
     >
       <div className="h-screen flex flex-col bg-background">
         <Header />
-        <GlobalSeekBar />
 
         {/* Main content - dockable panels */}
         <div className="flex-1 bg-background overflow-hidden">

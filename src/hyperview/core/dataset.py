@@ -13,7 +13,7 @@ import numpy as np
 from datasets import DownloadConfig, load_dataset
 from PIL import Image
 
-from hyperview.core.sample import Sample
+from hyperview.core.sample import Sample, normalize_tags
 from hyperview.storage.backend import StorageBackend
 from hyperview.storage.schema import make_layout_key
 
@@ -574,6 +574,78 @@ class Dataset:
     def filter(self, predicate: Callable[[Sample], bool]) -> list[Sample]:
         """Filter samples based on a predicate function."""
         return self._storage.filter(predicate)
+
+    def update_sample_tags(
+        self,
+        sample_ids: list[str],
+        *,
+        add_tags: list[str] | None = None,
+        remove_tags: list[str] | None = None,
+        set_tags: list[str] | None = None,
+    ) -> tuple[dict[str, list[str]], list[str], int]:
+        """Apply tag mutations to sample IDs.
+
+        Args:
+            sample_ids: Sample IDs to mutate.
+            add_tags: Tags to add.
+            remove_tags: Tags to remove.
+            set_tags: If provided, replaces the current tags.
+
+        Returns:
+            Tuple of (tags_by_sample, missing_sample_ids, changed_count).
+        """
+        if not sample_ids:
+            return {}, [], 0
+
+        ordered_ids: list[str] = []
+        seen_ids: set[str] = set()
+        for sample_id in sample_ids:
+            if sample_id in seen_ids:
+                continue
+            ordered_ids.append(sample_id)
+            seen_ids.add(sample_id)
+
+        add_values = normalize_tags(add_tags or [])
+        remove_values = normalize_tags(remove_tags or [])
+        set_values = normalize_tags(set_tags) if set_tags is not None else None
+        remove_set = set(remove_values)
+
+        samples = self._storage.get_samples_by_ids(ordered_ids)
+        found_ids = {sample.id for sample in samples}
+        missing_ids = [sample_id for sample_id in ordered_ids if sample_id not in found_ids]
+
+        updated: list[Sample] = []
+        tags_by_sample: dict[str, list[str]] = {}
+
+        for sample in samples:
+            current_tags = sample.get_tags()
+            if set_values is not None:
+                next_tags = list(set_values)
+            else:
+                next_tags = [tag for tag in current_tags if tag not in remove_set]
+                for tag in add_values:
+                    if tag not in next_tags:
+                        next_tags.append(tag)
+
+            if next_tags != current_tags:
+                sample.set_tags(next_tags)
+                updated.append(sample)
+
+            tags_by_sample[sample.id] = next_tags
+
+        if updated:
+            self._storage.update_samples_batch(updated)
+
+        return tags_by_sample, missing_ids, len(updated)
+
+    def count_sample_tags(self) -> dict[str, int]:
+        """Count occurrences of sample tags across the dataset."""
+        counts: dict[str, int] = {}
+        for sample in self:
+            for tag in sample.get_tags():
+                counts[tag] = counts.get(tag, 0) + 1
+
+        return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
     def get_samples_paginated(
         self,

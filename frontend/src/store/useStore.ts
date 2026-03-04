@@ -16,6 +16,9 @@ export interface CurationFilterState {
   maxCosineSimilarity: number;
   captionQuery: string;
   dedupStatus: "all" | "kept" | "removed" | "unknown";
+  includeTagsAny: string;
+  includeTagsAll: string;
+  excludeTagsAny: string;
 }
 
 const DEFAULT_CURATION_FILTERS: CurationFilterState = {
@@ -24,6 +27,9 @@ const DEFAULT_CURATION_FILTERS: CurationFilterState = {
   maxCosineSimilarity: 1,
   captionQuery: "",
   dedupStatus: "all",
+  includeTagsAny: "",
+  includeTagsAll: "",
+  excludeTagsAny: "",
 };
 
 function computeLabelSelection(embeddings: EmbeddingsData, label: string): Set<string> {
@@ -54,6 +60,7 @@ interface AppState {
   setSamples: (samples: Sample[], total: number) => void;
   appendSamples: (samples: Sample[]) => void;
   addSamplesIfMissing: (samples: Sample[]) => void;
+  applySampleTags: (sampleTags: Record<string, string[]>) => void;
 
   embeddingsByLayoutKey: Record<string, EmbeddingsData>;
   setEmbeddingsForLayout: (layoutKey: string, data: EmbeddingsData) => void;
@@ -86,6 +93,10 @@ interface AppState {
   setGlobalSeekTime: (seconds: number) => void;
   isTimelinePlaying: boolean;
   setTimelinePlaying: (playing: boolean) => void;
+  isTimelineLooping: boolean;
+  setTimelineLooping: (looping: boolean) => void;
+  timelinePlaybackRate: number;
+  setTimelinePlaybackRate: (rate: number) => void;
   videoDurations: Record<string, number>;
   setVideoDuration: (sampleId: string, duration: number) => void;
   previewVideoId: string | null;
@@ -96,6 +107,8 @@ interface AppState {
   resetCurationFilters: () => void;
   curationQuery: CurationFilterRequest | null;
   setCurationQuery: (query: CurationFilterRequest | null) => void;
+  sampleTagCounts: Record<string, number>;
+  setSampleTagCounts: (counts: Record<string, number>) => void;
 
   annotationCache: Record<string, VideoAnnotation>;
   cacheAnnotation: (sampleId: string, annotation: VideoAnnotation) => void;
@@ -139,6 +152,30 @@ export const useStore = create<AppState>((set) => ({
       const toAdd = newSamples.filter((s) => !existingIds.has(s.id));
       if (toAdd.length === 0) return state;
       return { samples: [...state.samples, ...toAdd] };
+    }),
+  applySampleTags: (sampleTags) =>
+    set((state) => {
+      const sampleIds = Object.keys(sampleTags);
+      if (sampleIds.length === 0) return state;
+
+      const patchSamples = (items: Sample[]) =>
+        items.map((sample) => {
+          const nextTags = sampleTags[sample.id];
+          if (nextTags === undefined) return sample;
+          return {
+            ...sample,
+            tags: nextTags,
+            metadata: {
+              ...sample.metadata,
+              _hyperview_tags: nextTags,
+            },
+          };
+        });
+
+      return {
+        samples: patchSamples(state.samples),
+        lassoSamples: patchSamples(state.lassoSamples),
+      };
     }),
 
   embeddingsByLayoutKey: {},
@@ -292,11 +329,27 @@ export const useStore = create<AppState>((set) => ({
       lassoIsLoading: true,
     }),
   setLassoResults: (samples, total, append = false) =>
-    set((state) => ({
-      lassoSamples: append ? [...state.lassoSamples, ...samples] : samples,
-      lassoTotal: total,
-      lassoIsLoading: false,
-    })),
+    set((state) => {
+      const merged = append ? [...state.lassoSamples, ...samples] : samples;
+      const deduped: Sample[] = [];
+      const seen = new Set<string>();
+      for (const sample of merged) {
+        if (seen.has(sample.id)) continue;
+        seen.add(sample.id);
+        deduped.push(sample);
+      }
+
+      const selectedIds = new Set(deduped.map((sample) => sample.id));
+
+      return {
+        lassoSamples: deduped,
+        lassoTotal: total,
+        lassoIsLoading: false,
+        selectedIds,
+        selectionSource: selectedIds.size > 0 ? "lasso" : state.selectionSource,
+        activeVideoId: deduped[0]?.id ?? state.activeVideoId,
+      };
+    }),
   clearLassoSelection: () =>
     set({
       isLassoSelection: false,
@@ -313,6 +366,10 @@ export const useStore = create<AppState>((set) => ({
   setGlobalSeekTime: (seconds) => set({ globalSeekTime: Math.max(0, seconds) }),
   isTimelinePlaying: false,
   setTimelinePlaying: (playing) => set({ isTimelinePlaying: playing }),
+  isTimelineLooping: false,
+  setTimelineLooping: (looping) => set({ isTimelineLooping: looping }),
+  timelinePlaybackRate: 1,
+  setTimelinePlaybackRate: (rate) => set({ timelinePlaybackRate: Math.max(0.25, Math.min(4, rate)) }),
   videoDurations: {},
   setVideoDuration: (sampleId, duration) =>
     set((state) => ({
@@ -339,6 +396,8 @@ export const useStore = create<AppState>((set) => ({
       lassoIsLoading: false,
       selectionSource: query ? "curation" : null,
     }),
+  sampleTagCounts: {},
+  setSampleTagCounts: (counts) => set({ sampleTagCounts: counts }),
 
   annotationCache: {},
   cacheAnnotation: (sampleId, annotation) =>

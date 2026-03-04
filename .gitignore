@@ -74,13 +74,11 @@ AGENTS.md
 .github/hooks/
 .github/skills/
 .agents/
-.specstory/
 
 # Generated version file (hatch-vcs)
 src/hyperview/_version.py
 
 # Local workspace overlays (not part of upstream HyperView fork)
 cosmos-curate/
-PLAN.md
-TASK.md
+video-search-and-summarization/
 submission/

@@ -3,6 +3,7 @@ export interface Sample {
   filepath: string;
   filename: string;
   label: string | null;
+  tags?: string[];
   thumbnail: string | null;
   metadata: Record<string, unknown>;
   width: number | null;
@@ -66,6 +67,15 @@ export interface VideoAnnotation {
   source_video: string | null;
   video_path: string | null;
   span: [number, number] | number[] | null;
+  car_track_id: string | null;
+  car_track_step: number | null;
+  car_track_length: number | null;
+  car_track_progress: number | null;
+  car_track_speed_px: number | null;
+  car_track_motion_px: number | null;
+  car_track_group: string | null;
+  car_track_signal: string | null;
+  car_track_bbox: [number, number, number, number] | number[] | null;
 }
 
 export interface HistogramBin {
@@ -85,6 +95,10 @@ export interface CurationStats {
   total_samples: number;
   with_video: number;
   with_caption: number;
+  tagged_samples: number;
+  tracked_car_samples?: number;
+  car_tracks?: number;
+  tag_counts: Record<string, number>;
   dedup_counts: Record<string, number>;
   score_summary: {
     aesthetic: ScoreSummary;
@@ -102,6 +116,9 @@ export interface CurationFilterRequest {
   max_cosine_similarity?: number;
   caption_query?: string;
   dedup_status?: DedupStatus;
+  include_tags_any?: string[];
+  include_tags_all?: string[];
+  exclude_tags_any?: string[];
   offset?: number;
   limit?: number;
   include_thumbnails?: boolean;
@@ -113,4 +130,20 @@ export interface CurationFilterResponse {
   limit: number;
   sample_ids: string[];
   samples: Sample[];
+}
+
+export interface SampleTagMutationRequest {
+  sample_ids: string[];
+  add_tags?: string[];
+  remove_tags?: string[];
+}
+
+export interface SampleTagMutationResponse {
+  requested_count: number;
+  changed_count: number;
+  updated_count: number;
+  missing_sample_ids: string[];
+  sample_tags: Record<string, string[]>;
+  tag_counts: Record<string, number>;
+  tagged_samples: number;
 }

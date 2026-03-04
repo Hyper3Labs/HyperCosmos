@@ -4,6 +4,8 @@ import type {
   CurationStats,
   DatasetInfo,
   EmbeddingsData,
+  SampleTagMutationRequest,
+  SampleTagMutationResponse,
   Sample,
   SamplesResponse,
   VideoAnnotation,
@@ -115,10 +117,28 @@ export function getVideoUrl(sampleId: string): string {
   return `${API_BASE}/api/video/${sampleId}`;
 }
 
+export function getPreviewUrl(sampleId: string): string {
+  return `${API_BASE}/api/preview/${sampleId}`;
+}
+
 export async function fetchAnnotations(sampleId: string): Promise<VideoAnnotation> {
   const res = await fetch(`${API_BASE}/api/annotations/${sampleId}`);
   if (!res.ok) {
     throw new Error(`Failed to fetch annotations: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export interface TrackSequenceResponse {
+  track_id: string;
+  length: number;
+  samples: Sample[];
+}
+
+export async function fetchTrackSequence(trackId: string): Promise<TrackSequenceResponse> {
+  const res = await fetch(`${API_BASE}/api/tracks/${trackId}`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch track sequence: ${res.statusText}`);
   }
   return res.json();
 }
@@ -144,6 +164,23 @@ export async function postCurationFilter(
 
   if (!res.ok) {
     throw new Error(`Failed to filter curation samples: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function postSampleTags(
+  request: SampleTagMutationRequest
+): Promise<SampleTagMutationResponse> {
+  const res = await fetch(`${API_BASE}/api/tags/samples`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to update sample tags: ${res.statusText}`);
   }
   return res.json();
 }

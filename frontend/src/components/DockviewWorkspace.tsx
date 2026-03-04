@@ -27,6 +27,7 @@ import { VideoGrid } from "./VideoGrid";
 import { ScatterPanel } from "./ScatterPanel";
 import { ExplorerPanel } from "./ExplorerPanel";
 import { PlaceholderPanel } from "./PlaceholderPanel";
+import { TimelinePanel } from "./TimelinePanel";
 import { VideoPanel } from "./VideoPanel";
 import { CurationPanel } from "./CurationPanel";
 import { HyperViewLogo } from "./icons";
@@ -59,7 +60,7 @@ const CENTER_PANEL_IDS = [
 export const CENTER_PANEL_DEFS = [
   { id: PANEL.GRID, label: "Clip Previews", icon: Grid3X3 },
   { id: PANEL.VIDEO, label: "Video", icon: Film },
-  { id: PANEL.CURATION, label: "Curation", icon: SlidersHorizontal },
+  { id: PANEL.CURATION, label: "Cosmos Curate", icon: SlidersHorizontal },
   { id: PANEL.SCATTER_EUCLIDEAN, label: "Euclidean", icon: Circle },
   { id: PANEL.SCATTER_POINCARE, label: "Hyperbolic", icon: Disc },
 ] as const;
@@ -75,7 +76,7 @@ const DRAG_LOCKED_PANEL_IDS = new Set<string>([PANEL.EXPLORER]);
 const DEFAULT_CONTAINER_WIDTH = 1200;
 const DEFAULT_CONTAINER_HEIGHT = 800;
 const MIN_SIDE_PANEL_WIDTH = 120;
-const MIN_BOTTOM_PANEL_HEIGHT = 150;
+const MIN_BOTTOM_PANEL_HEIGHT = 92;
 
 const getContainerWidth = (api?: DockviewApi | null) =>
   api?.width ??
@@ -90,7 +91,7 @@ const getDefaultRightPanelWidth = (screenWidth: number) =>
   Math.round(Math.min(0.45 * screenWidth, 300));
 const getDefaultBottomPanelHeight = (containerHeight: number) =>
   Math.round(
-    Math.min(Math.max(0.25 * containerHeight, MIN_BOTTOM_PANEL_HEIGHT), 250)
+    Math.min(Math.max(0.18 * containerHeight, MIN_BOTTOM_PANEL_HEIGHT), 180)
   );
 const getBottomPanelMaxHeight = (containerHeight: number) =>
   Math.round(
@@ -194,7 +195,7 @@ export function useDockviewApi() {
           api.addPanel({
             id: PANEL.CURATION,
             component: "curation",
-            title: "Curation",
+            title: "Cosmos Curate",
             tabComponent: "curationTab",
             renderer: "always",
             ...baseOptions,
@@ -311,8 +312,8 @@ export function useDockviewApi() {
       } else {
         newPanel = api.addPanel({
           id: panelId,
-          component: "placeholder",
-          title: "Blank",
+          component: "timeline",
+          title: "Timeline",
           position,
           initialHeight: getDefaultBottomPanelHeight(containerHeight),
           minimumHeight: MIN_BOTTOM_PANEL_HEIGHT,
@@ -321,6 +322,9 @@ export function useDockviewApi() {
       }
 
       if (newPanel) {
+        if (zone === "bottom") {
+          newPanel.group.header.hidden = true;
+        }
         setOpen(true);
         // Activate the panel so its content renders immediately
         newPanel.api.setActive();
@@ -427,11 +431,19 @@ const ExplorerDockPanel = React.memo(function ExplorerDockPanel() {
 const PlaceholderDockPanel = React.memo(function PlaceholderDockPanel(
   props: IDockviewPanelProps
 ) {
-  const handleClose = React.useCallback(() => {
+  const handleClose = () => {
     props.api.close();
-  }, [props.api]);
+  };
+
+  if (props.api.id === PANEL.BOTTOM_PLACEHOLDER) {
+    return <TimelinePanel />;
+  }
 
   return <PlaceholderPanel onClose={handleClose} />;
+});
+
+const TimelineDockPanel = React.memo(function TimelineDockPanel() {
+  return <TimelinePanel />;
 });
 
 const VideoDockPanel = React.memo(function VideoDockPanel(
@@ -463,6 +475,7 @@ const COMPONENTS = {
   scatter: ScatterDockPanel,
   explorer: ExplorerDockPanel,
   placeholder: PlaceholderDockPanel,
+  timeline: TimelineDockPanel,
 };
 
 // Tab components with icons
@@ -518,7 +531,7 @@ function applyZonePolicies(api: DockviewApi) {
     explorer.api.setActive();
   }
 
-  // Hide tab headers for placeholder panels
+  // Hide tab headers for right placeholder and bottom timeline panels
   const rightPlaceholder = api.getPanel(PANEL.RIGHT_PLACEHOLDER);
   if (rightPlaceholder) {
     rightPlaceholder.group.header.hidden = true;
@@ -574,7 +587,7 @@ export function DockviewWorkspace() {
         api.addPanel({
           id: PANEL.CURATION,
           component: "curation",
-          title: "Curation",
+          title: "Cosmos Curate",
           tabComponent: "curationTab",
           position: {
             referencePanel: gridPanel.id,
@@ -703,9 +716,26 @@ export function DockviewWorkspace() {
         explorerPanel.api.setActive();
       }
 
+      const containerHeight = getContainerHeight(api);
+      const bottomPanel =
+        api.getPanel(PANEL.BOTTOM_PLACEHOLDER) ??
+        api.addPanel({
+          id: PANEL.BOTTOM_PLACEHOLDER,
+          component: "timeline",
+          title: "Timeline",
+          position: getZonePosition("bottom"),
+          initialHeight: getDefaultBottomPanelHeight(containerHeight),
+          minimumHeight: MIN_BOTTOM_PANEL_HEIGHT,
+          maximumHeight: getBottomPanelMaxHeight(containerHeight),
+        });
+
+      if (bottomPanel) {
+        bottomPanel.group.header.hidden = true;
+      }
+
       setLeftPanelOpen(!!explorerPanel);
       setRightPanelOpen(false);
-      setBottomPanelOpen(false);
+      setBottomPanelOpen(!!bottomPanel);
     },
     [datasetInfo, setLeftPanelOpen, setRightPanelOpen, setBottomPanelOpen]
   );
@@ -778,7 +808,7 @@ export function DockviewWorkspace() {
     if (!api) return;
 
     const disposable = api.onDidAddPanel((e) => {
-      // Skip if the added panel is a placeholder itself
+      // Skip if the added panel is the right placeholder or bottom timeline itself
       if (e.id === PANEL.RIGHT_PLACEHOLDER || e.id === PANEL.BOTTOM_PLACEHOLDER) {
         return;
       }
@@ -789,13 +819,9 @@ export function DockviewWorkspace() {
 
       // Find and close any placeholder panels in the same group
       const rightPlaceholder = api.getPanel(PANEL.RIGHT_PLACEHOLDER);
-      const bottomPlaceholder = api.getPanel(PANEL.BOTTOM_PLACEHOLDER);
 
       if (rightPlaceholder && rightPlaceholder.group?.id === group.id) {
         rightPlaceholder.api.close();
-      }
-      if (bottomPlaceholder && bottomPlaceholder.group?.id === group.id) {
-        bottomPlaceholder.api.close();
       }
     });
 

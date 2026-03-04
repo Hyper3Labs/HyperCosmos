@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Panel } from "./Panel";
 import { fetchAnnotations, getVideoUrl } from "@/lib/api";
 import { useStore } from "@/store/useStore";
 import type { VideoAnnotation } from "@/types";
+import { TrackSequenceViewer } from "./TrackSequenceViewer";
 
 interface VideoPanelProps {
   className?: string;
@@ -16,6 +17,37 @@ function formatScore(value: number | null): string {
   return value.toFixed(2);
 }
 
+function formatTrackStep(step: number | null, length: number | null): string {
+  if (typeof step !== "number" || typeof length !== "number") return "—";
+  return `${step}/${length}`;
+}
+
+function parseBbox(value: VideoAnnotation["car_track_bbox"]): [number, number, number, number] | null {
+  if (!Array.isArray(value) || value.length < 4) return null;
+
+  const xmin = Number(value[0]);
+  const ymin = Number(value[1]);
+  const xmax = Number(value[2]);
+  const ymax = Number(value[3]);
+
+  if (
+    Number.isNaN(xmin) ||
+    Number.isNaN(ymin) ||
+    Number.isNaN(xmax) ||
+    Number.isNaN(ymax) ||
+    xmax <= xmin ||
+    ymax <= ymin
+  ) {
+    return null;
+  }
+
+  return [xmin, ymin, xmax, ymax];
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
 export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
   const {
     selectedIds,
@@ -25,12 +57,15 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
     setGlobalSeekTime,
     isTimelinePlaying,
     setTimelinePlaying,
+    isTimelineLooping,
+    timelinePlaybackRate,
     setVideoDuration,
     annotationCache,
     cacheAnnotation,
   } = useStore();
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeSampleId = useMemo(() => {
     if (sampleId) return sampleId;
@@ -43,9 +78,56 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [renderedVideoBounds, setRenderedVideoBounds] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const updateRenderedVideoBounds = useCallback(() => {
+    const video = videoRef.current;
+    const container = videoContainerRef.current;
+    if (!video || !container) {
+      setRenderedVideoBounds(null);
+      return;
+    }
+
+    const videoWidth = video.videoWidth;
+    const videoHeight = video.videoHeight;
+    if (videoWidth <= 0 || videoHeight <= 0) {
+      setRenderedVideoBounds(null);
+      return;
+    }
+
+    const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
+    if (containerWidth <= 0 || containerHeight <= 0) {
+      setRenderedVideoBounds(null);
+      return;
+    }
+
+    const videoAspect = videoWidth / videoHeight;
+    const containerAspect = containerWidth / containerHeight;
+
+    let width = containerWidth;
+    let height = containerHeight;
+    let left = 0;
+    let top = 0;
+
+    if (videoAspect > containerAspect) {
+      height = containerWidth / videoAspect;
+      top = (containerHeight - height) / 2;
+    } else {
+      width = containerHeight * videoAspect;
+      left = (containerWidth - width) / 2;
+    }
+
+    setRenderedVideoBounds({ left, top, width, height });
+  }, []);
 
   useEffect(() => {
     setVideoFailed(false);
+    setRenderedVideoBounds(null);
   }, [activeSampleId]);
 
   useEffect(() => {
@@ -99,6 +181,8 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
     const video = videoRef.current;
     if (!video) return;
 
+    video.playbackRate = timelinePlaybackRate;
+
     const delta = Math.abs(video.currentTime - globalSeekTime);
     if (!isTimelinePlaying && delta > 0.08) {
       video.currentTime = globalSeekTime;
@@ -109,7 +193,68 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
     } else {
       video.pause();
     }
-  }, [activeSampleId, globalSeekTime, isTimelinePlaying]);
+  }, [activeSampleId, globalSeekTime, isTimelinePlaying, timelinePlaybackRate]);
+
+  useEffect(() => {
+    const container = videoContainerRef.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver(() => {
+      updateRenderedVideoBounds();
+    });
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, [activeSampleId, updateRenderedVideoBounds]);
+
+  const carTrackBoxStyle = useMemo(() => {
+    if (!annotation || !renderedVideoBounds) return null;
+
+    const bbox = parseBbox(annotation.car_track_bbox);
+    if (!bbox) return null;
+
+    const [xmin, ymin, xmax, ymax] = bbox;
+    const video = videoRef.current;
+
+    const isNormalized = xmin >= 0 && ymin >= 0 && xmax <= 1 && ymax <= 1;
+
+    let scaledXmin = xmin;
+    let scaledYmin = ymin;
+    let scaledXmax = xmax;
+    let scaledYmax = ymax;
+
+    if (isNormalized) {
+      scaledXmin *= renderedVideoBounds.width;
+      scaledYmin *= renderedVideoBounds.height;
+      scaledXmax *= renderedVideoBounds.width;
+      scaledYmax *= renderedVideoBounds.height;
+    } else {
+      const sourceWidth = video?.videoWidth ?? 0;
+      const sourceHeight = video?.videoHeight ?? 0;
+      if (sourceWidth <= 0 || sourceHeight <= 0) return null;
+
+      scaledXmin = (xmin / sourceWidth) * renderedVideoBounds.width;
+      scaledYmin = (ymin / sourceHeight) * renderedVideoBounds.height;
+      scaledXmax = (xmax / sourceWidth) * renderedVideoBounds.width;
+      scaledYmax = (ymax / sourceHeight) * renderedVideoBounds.height;
+    }
+
+    const clippedXmin = clamp(scaledXmin, 0, renderedVideoBounds.width);
+    const clippedYmin = clamp(scaledYmin, 0, renderedVideoBounds.height);
+    const clippedXmax = clamp(scaledXmax, 0, renderedVideoBounds.width);
+    const clippedYmax = clamp(scaledYmax, 0, renderedVideoBounds.height);
+
+    const width = clippedXmax - clippedXmin;
+    const height = clippedYmax - clippedYmin;
+    if (width <= 1 || height <= 1) return null;
+
+    return {
+      left: renderedVideoBounds.left + clippedXmin,
+      top: renderedVideoBounds.top + clippedYmin,
+      width,
+      height,
+    };
+  }, [annotation, renderedVideoBounds]);
 
   if (!activeSampleId) {
     return (
@@ -124,39 +269,58 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
   return (
     <Panel className={className}>
       <div className="flex-1 min-h-0 bg-black/90">
-        {!videoFailed ? (
-          <video
-            ref={videoRef}
-            key={activeSampleId}
-            src={getVideoUrl(activeSampleId)}
-            controls
-            preload="metadata"
-            className="h-full w-full object-contain"
-            onLoadedMetadata={(event) => {
-              const duration = event.currentTarget.duration || 0;
-              setVideoDuration(activeSampleId, duration);
-              if (globalSeekTime > duration && duration > 0) {
-                setGlobalSeekTime(duration);
-              }
-            }}
-            onTimeUpdate={(event) => {
-              if (!isTimelinePlaying) return;
-              setGlobalSeekTime(event.currentTarget.currentTime);
-            }}
-            onSeeked={(event) => {
-              setGlobalSeekTime(event.currentTarget.currentTime);
-            }}
-            onEnded={() => setTimelinePlaying(false)}
-            onError={() => {
-              setVideoFailed(true);
-              setTimelinePlaying(false);
-            }}
-          />
-        ) : (
-          <div className="h-full w-full flex items-center justify-center text-sm text-muted-foreground px-6 text-center">
-            Video failed to load for this clip.
-          </div>
-        )}
+        <div ref={videoContainerRef} className="relative h-full w-full">
+          {!videoFailed ? (
+            <>
+              <video
+                ref={videoRef}
+                key={activeSampleId}
+                src={getVideoUrl(activeSampleId)}
+                preload="metadata"
+                playsInline
+                className="h-full w-full object-contain"
+                onLoadedMetadata={(event) => {
+                  const duration = event.currentTarget.duration || 0;
+                  setVideoDuration(activeSampleId, duration);
+                  if (globalSeekTime > duration && duration > 0) {
+                    setGlobalSeekTime(duration);
+                  }
+                  updateRenderedVideoBounds();
+                }}
+                onTimeUpdate={(event) => {
+                  if (!isTimelinePlaying) return;
+                  setGlobalSeekTime(event.currentTarget.currentTime);
+                }}
+                onSeeked={(event) => {
+                  setGlobalSeekTime(event.currentTarget.currentTime);
+                }}
+                onEnded={(event) => {
+                  if (isTimelineLooping) {
+                    event.currentTarget.currentTime = 0;
+                    setGlobalSeekTime(0);
+                    void event.currentTarget.play();
+                    return;
+                  }
+                  setTimelinePlaying(false);
+                }}
+                onError={() => {
+                  setVideoFailed(true);
+                  setTimelinePlaying(false);
+                }}
+              />
+              {carTrackBoxStyle ? (
+                <div
+                  className="pointer-events-none absolute border-2 border-blue-400 shadow-[0_0_0_1px_rgba(15,23,42,0.85)]"
+                  style={carTrackBoxStyle}
+                />
+              ) : null}
+            </>
+          ) : (
+            <div className="h-full w-full flex items-center justify-center text-sm text-muted-foreground px-6 text-center">
+              Video failed to load for this clip.
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="border-t border-border px-3 py-2 space-y-2 text-xs">
@@ -169,6 +333,17 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
           <span className="rounded bg-muted px-2 py-0.5">
             sim: {formatScore(annotation?.cosine_sim_score ?? null)}
           </span>
+          {annotation?.car_track_id ? (
+            <>
+              <span className="rounded bg-muted px-2 py-0.5">track: {annotation.car_track_id}</span>
+              <span className="rounded bg-muted px-2 py-0.5">
+                step: {formatTrackStep(annotation.car_track_step, annotation.car_track_length)}
+              </span>
+              <span className="rounded bg-muted px-2 py-0.5">
+                speed(px): {formatScore(annotation.car_track_speed_px ?? null)}
+              </span>
+            </>
+          ) : null}
         </div>
 
         {isLoading ? (
@@ -185,6 +360,17 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
                 <summary className="cursor-pointer">Reasoning</summary>
                 <div className="mt-1 whitespace-pre-wrap leading-relaxed">{annotation.reasoning}</div>
               </details>
+            ) : null}
+            {annotation?.car_track_signal ? (
+              <div className="rounded bg-muted px-2 py-1 text-muted-foreground">
+                {annotation.car_track_signal}
+              </div>
+            ) : null}
+            {annotation?.car_track_id ? (
+              <TrackSequenceViewer
+                trackId={annotation.car_track_id}
+                activeSampleId={activeSampleId}
+              />
             ) : null}
           </>
         )}

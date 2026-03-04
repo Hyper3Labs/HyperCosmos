@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
 import path from "path";
 
+const isDev = process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
-  output: "export",
+  output: isDev ? undefined : "export",
   trailingSlash: true,
   // Needed for Turbopack to resolve local linked/file dependencies in a monorepo.
   outputFileTracingRoot: path.join(__dirname, ".."),
@@ -12,6 +14,10 @@ const nextConfig: NextConfig = {
   },
   // Proxy API calls to backend during development
   async rewrites() {
+    if (!isDev) {
+      return [];
+    }
+
     return [
       {
         source: "/api/:path*",

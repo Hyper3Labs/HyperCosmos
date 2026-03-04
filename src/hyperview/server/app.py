@@ -1,23 +1,31 @@
 """FastAPI application for HyperView."""
 
+import base64
 import os
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-
-import numpy as np
+from pydantic import BaseModel, Field
 
 from hyperview.core.dataset import Dataset
+from hyperview.core.sample import normalize_tags
 from hyperview.core.selection import points_in_polygon
 
 # Global dataset reference (set by launch())
 _current_dataset: Dataset | None = None
 _current_session_id: str | None = None
+
+
+def _dataset_from_env() -> Dataset | None:
+    dataset_name = os.getenv("HYPERVIEW_DATASET", "").strip()
+    if not dataset_name:
+        return None
+    return Dataset(dataset_name)
 
 
 class SelectionRequest(BaseModel):
@@ -45,9 +53,20 @@ class CurationFilterRequest(BaseModel):
     max_cosine_similarity: float | None = None
     caption_query: str | None = None
     dedup_status: str | None = None
+    include_tags_any: list[str] | None = None
+    include_tags_all: list[str] | None = None
+    exclude_tags_any: list[str] | None = None
     offset: int = 0
     limit: int = 100
     include_thumbnails: bool = True
+
+
+class SampleTagMutationRequest(BaseModel):
+    """Request model for bulk sample tag mutations."""
+
+    sample_ids: list[str]
+    add_tags: list[str] = Field(default_factory=list)
+    remove_tags: list[str] = Field(default_factory=list)
 
 
 class SampleResponse(BaseModel):
@@ -57,6 +76,7 @@ class SampleResponse(BaseModel):
     filepath: str
     filename: str
     label: str | None
+    tags: list[str]
     thumbnail: str | None
     metadata: dict
     width: int | None = None
@@ -169,6 +189,16 @@ def _resolve_video_file(sample: Any) -> Path | None:
     return None
 
 
+def _resolve_preview_file(sample: Any) -> Path | None:
+    metadata = sample.metadata if isinstance(sample.metadata, dict) else {}
+    preview_path = metadata.get("preview_path")
+    if isinstance(preview_path, str) and preview_path.strip():
+        path = Path(preview_path).expanduser()
+        if path.exists() and path.is_file():
+            return path.resolve()
+    return None
+
+
 def _metadata_number(metadata: dict[str, Any], *keys: str) -> float | None:
     for key in keys:
         value = metadata.get(key)
@@ -179,11 +209,41 @@ def _metadata_number(metadata: dict[str, Any], *keys: str) -> float | None:
     return None
 
 
+def _metadata_int(metadata: dict[str, Any], *keys: str) -> int | None:
+    for key in keys:
+        value = metadata.get(key)
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float) and np.isfinite(value):
+            return int(value)
+    return None
+
+
 def _metadata_text(metadata: dict[str, Any], *keys: str) -> str | None:
     for key in keys:
         value = metadata.get(key)
         if isinstance(value, str) and value.strip():
             return value.strip()
+    return None
+
+
+def _metadata_bbox(metadata: dict[str, Any], *keys: str) -> list[float] | None:
+    for key in keys:
+        value = metadata.get(key)
+        if not isinstance(value, (list, tuple)) or len(value) < 4:
+            continue
+
+        coords = [float(value[0]), float(value[1]), float(value[2]), float(value[3])]
+        if not np.all(np.isfinite(np.asarray(coords, dtype=np.float32))):
+            continue
+
+        xmin, ymin, xmax, ymax = coords
+        if xmax <= xmin or ymax <= ymin:
+            continue
+        return coords
+
     return None
 
 
@@ -237,6 +297,16 @@ def _score_summary(values: list[float]) -> dict[str, float | int | None]:
     }
 
 
+def _normalize_curation_tag_filters(request: CurationFilterRequest) -> None:
+    include_any = normalize_tags(request.include_tags_any or [])
+    include_all = normalize_tags(request.include_tags_all or [])
+    exclude_any = normalize_tags(request.exclude_tags_any or [])
+
+    request.include_tags_any = include_any or None
+    request.include_tags_all = include_all or None
+    request.exclude_tags_any = exclude_any or None
+
+
 def _matches_curation_filter(sample: Any, request: CurationFilterRequest) -> bool:
     metadata = sample.metadata if isinstance(sample.metadata, dict) else {}
 
@@ -267,6 +337,18 @@ def _matches_curation_filter(sample: Any, request: CurationFilterRequest) -> boo
         if request.caption_query.lower() not in caption_text.lower():
             return False
 
+    if request.include_tags_any or request.include_tags_all or request.exclude_tags_any:
+        sample_tag_set = set(sample.get_tags())
+
+        if request.include_tags_any and not sample_tag_set.intersection(request.include_tags_any):
+            return False
+
+        if request.include_tags_all and not set(request.include_tags_all).issubset(sample_tag_set):
+            return False
+
+        if request.exclude_tags_any and sample_tag_set.intersection(request.exclude_tags_any):
+            return False
+
     return True
 
 
@@ -282,6 +364,10 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
     global _current_dataset, _current_session_id
     if dataset is not None:
         _current_dataset = dataset
+    elif _current_dataset is None:
+        env_dataset = _dataset_from_env()
+        if env_dataset is not None:
+            _current_dataset = env_dataset
     if session_id is not None:
         _current_session_id = session_id
 
@@ -323,7 +409,7 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
         space_dicts = [s.to_api_dict() for s in spaces]
 
         layouts = ds.list_layouts()
-        layout_dicts = [l.to_api_dict() for l in layouts]
+        layout_dicts = [layout.to_api_dict() for layout in layouts]
 
         return DatasetResponse(
             name=ds.name,
@@ -382,7 +468,7 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
             layout_info = layouts[0]
             layout_key = layout_info.layout_key
         else:
-            layout_info = next((l for l in layouts if l.layout_key == layout_key), None)
+            layout_info = next((layout for layout in layouts if layout.layout_key == layout_key), None)
             if layout_info is None:
                 raise HTTPException(status_code=404, detail=f"Layout not found: {layout_key}")
 
@@ -409,7 +495,7 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
     async def get_layouts(ds: Dataset = Depends(get_dataset)):
         """Get all available layouts."""
         layouts = ds.list_layouts()
-        return {"layouts": [l.to_api_dict() for l in layouts]}
+        return {"layouts": [layout.to_api_dict() for layout in layouts]}
 
     @app.post("/api/selection")
     async def sync_selection(request: SelectionRequest):
@@ -547,6 +633,51 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
 
         return FileResponse(str(video_path), media_type="video/mp4", filename=video_path.name)
 
+    @app.get("/api/preview/{sample_id}")
+    async def get_preview(sample_id: str, ds: Dataset = Depends(get_dataset)):
+        """Serve a preview image for a sample."""
+        try:
+            sample = ds[sample_id]
+        except KeyError:
+            raise HTTPException(status_code=404, detail=f"Sample not found: {sample_id}")
+
+        preview_path = _resolve_preview_file(sample)
+        if preview_path is not None:
+            media_type = {
+                ".webp": "image/webp",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".png": "image/png",
+            }.get(preview_path.suffix.lower(), "application/octet-stream")
+            return FileResponse(str(preview_path), media_type=media_type, filename=preview_path.name)
+
+        try:
+            thumbnail_b64 = sample.get_thumbnail_base64()
+            return Response(content=base64.b64decode(thumbnail_b64), media_type="image/jpeg")
+        except Exception:
+            raise HTTPException(status_code=404, detail=f"No preview available for sample: {sample_id}")
+
+    @app.get("/api/tracks/{track_id}")
+    async def get_track_sequence(track_id: str, ds: Dataset = Depends(get_dataset)):
+        """Get all samples for a specific car track, ordered by step."""
+        track_samples = []
+        for sample in ds.samples:
+            metadata = sample.metadata if isinstance(sample.metadata, dict) else {}
+            if _metadata_text(metadata, "car_track_id") == track_id:
+                track_samples.append(sample)
+
+        if not track_samples:
+            raise HTTPException(status_code=404, detail=f"Track not found: {track_id}")
+
+        # Sort by step
+        track_samples.sort(key=lambda s: _metadata_int(s.metadata if isinstance(s.metadata, dict) else {}, "car_track_step") or 0)
+
+        return {
+            "track_id": track_id,
+            "length": len(track_samples),
+            "samples": [s.to_api_dict(include_thumbnail=True) for s in track_samples]
+        }
+
     @app.get("/api/annotations/{sample_id}")
     async def get_annotations(sample_id: str, ds: Dataset = Depends(get_dataset)):
         """Return caption/reasoning and curation scores for a sample."""
@@ -568,6 +699,16 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
             reasoning = reasoning or parsed_reasoning
             answer = parsed_answer
 
+        car_track_id = _metadata_text(metadata, "car_track_id")
+        car_track_step = _metadata_int(metadata, "car_track_step")
+        car_track_length = _metadata_int(metadata, "car_track_length")
+        car_track_progress = _metadata_number(metadata, "car_track_progress")
+        car_track_speed_px = _metadata_number(metadata, "car_track_speed_px")
+        car_track_motion_px = _metadata_number(metadata, "car_track_motion_px")
+        car_track_group = _metadata_text(metadata, "car_track_group")
+        car_track_signal = _metadata_text(metadata, "car_track_signal")
+        car_track_bbox = _metadata_bbox(metadata, "car_track_bbox", "bbox")
+
         return {
             "id": sample.id,
             "caption": answer,
@@ -581,6 +722,15 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
             "source_video": metadata.get("source_video"),
             "video_path": metadata.get("video_path") or metadata.get("clip_location"),
             "span": metadata.get("span") or metadata.get("duration_span"),
+            "car_track_id": car_track_id,
+            "car_track_step": car_track_step,
+            "car_track_length": car_track_length,
+            "car_track_progress": car_track_progress,
+            "car_track_speed_px": car_track_speed_px,
+            "car_track_motion_px": car_track_motion_px,
+            "car_track_group": car_track_group,
+            "car_track_signal": car_track_signal,
+            "car_track_bbox": car_track_bbox,
         }
 
     @app.get("/api/curation/stats")
@@ -594,6 +744,10 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
         dedup_counts: dict[str, int] = {"kept": 0, "removed": 0, "unknown": 0}
         aesthetic_values: list[float] = []
         motion_values: list[float] = []
+        tagged_samples = 0
+        tag_counts: dict[str, int] = {}
+        tracked_car_samples = 0
+        tracked_car_ids: set[str] = set()
 
         for sample in samples:
             metadata = sample.metadata if isinstance(sample.metadata, dict) else {}
@@ -615,17 +769,76 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
             if motion is not None:
                 motion_values.append(motion)
 
+            sample_tags = sample.get_tags()
+            if sample_tags:
+                tagged_samples += 1
+            for tag in sample_tags:
+                tag_counts[tag] = tag_counts.get(tag, 0) + 1
+
+            car_track_id = _metadata_text(metadata, "car_track_id")
+            if car_track_id:
+                tracked_car_samples += 1
+                tracked_car_ids.add(car_track_id)
+
+        sorted_tag_counts = dict(sorted(tag_counts.items(), key=lambda item: (-item[1], item[0])))
+
         return {
             "total_samples": total,
             "with_video": with_video,
             "with_caption": with_caption,
+            "tagged_samples": tagged_samples,
+            "tag_counts": sorted_tag_counts,
             "dedup_counts": dedup_counts,
+            "tracked_car_samples": tracked_car_samples,
+            "car_tracks": len(tracked_car_ids),
             "score_summary": {
                 "aesthetic": _score_summary(aesthetic_values),
                 "motion": _score_summary(motion_values),
             },
             "aesthetic_histogram": _histogram(aesthetic_values, bins=12, lower=0.0, upper=10.0),
             "motion_histogram": _histogram(motion_values, bins=12, lower=0.0, upper=10.0),
+        }
+
+    @app.post("/api/tags/samples")
+    async def post_sample_tags(request: SampleTagMutationRequest, ds: Dataset = Depends(get_dataset)):
+        """Apply bulk tag mutations to sample IDs."""
+        sample_ids: list[str] = []
+        seen: set[str] = set()
+        for sample_id in request.sample_ids:
+            value = sample_id.strip()
+            if not value or value in seen:
+                continue
+            sample_ids.append(value)
+            seen.add(value)
+
+        if not sample_ids:
+            raise HTTPException(status_code=400, detail="sample_ids must contain at least one ID")
+
+        add_tags = normalize_tags(request.add_tags)
+        remove_tags = normalize_tags(request.remove_tags)
+
+        if not add_tags and not remove_tags:
+            raise HTTPException(status_code=400, detail="Provide add_tags and/or remove_tags")
+
+        tags_by_sample, missing_ids, changed_count = ds.update_sample_tags(
+            sample_ids,
+            add_tags=add_tags,
+            remove_tags=remove_tags,
+        )
+
+        tagged_samples = 0
+        for sample in ds.samples:
+            if sample.get_tags():
+                tagged_samples += 1
+
+        return {
+            "requested_count": len(sample_ids),
+            "changed_count": changed_count,
+            "updated_count": len(tags_by_sample),
+            "missing_sample_ids": missing_ids,
+            "sample_tags": tags_by_sample,
+            "tag_counts": ds.count_sample_tags(),
+            "tagged_samples": tagged_samples,
         }
 
     @app.post("/api/curation/filter")
@@ -641,6 +854,8 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
                 status_code=400,
                 detail="dedup_status must be one of: kept, removed, unknown",
             )
+
+        _normalize_curation_tag_filters(request)
 
         filtered_ids: list[str] = []
         for sample in ds.samples:

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useStore } from "@/store/useStore";
+import { fetchCurationStats } from "@/lib/api";
 import { Panel } from "./Panel";
 import { PanelHeader } from "./PanelHeader";
 import { Search, Tag } from "lucide-react";
@@ -20,6 +21,11 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
     activeLayoutKey,
     labelFilter,
     setLabelFilter,
+    curationQuery,
+    setCurationQuery,
+    setCurationFilters,
+    sampleTagCounts,
+    setSampleTagCounts,
   } = useStore();
   const [labelSearch, setLabelSearch] = React.useState("");
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
@@ -40,6 +46,62 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
   const hasCounts = labelCounts.size > 0;
 
   const activeLabel = labelFilter ? normalizeLabel(labelFilter) : null;
+  const activeTagFilter = curationQuery?.include_tags_any?.[0] ?? null;
+
+  const tagEntries = React.useMemo(() => {
+    const query = labelSearch.trim().toLowerCase();
+    const entries = Object.entries(sampleTagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (!query) return entries;
+    return entries.filter(([tag]) => tag.includes(query));
+  }, [labelSearch, sampleTagCounts]);
+
+  const toggleTagFilter = React.useCallback(
+    (tag: string) => {
+      const currentQuery = curationQuery ?? {};
+
+      if (activeTagFilter === tag) {
+        const nextQuery = {
+          ...currentQuery,
+          include_tags_any: undefined,
+          offset: 0,
+        };
+        setCurationFilters({ includeTagsAny: "" });
+
+        const hasAnyFilter = Object.values(nextQuery).some((value) => {
+          if (Array.isArray(value)) return value.length > 0;
+          return value !== undefined && value !== null && value !== "";
+        });
+        setCurationQuery(hasAnyFilter ? nextQuery : null);
+        return;
+      }
+
+      const nextQuery = {
+        ...currentQuery,
+        include_tags_any: [tag],
+        offset: 0,
+      };
+      setCurationFilters({ includeTagsAny: tag });
+      setCurationQuery(nextQuery);
+    },
+    [activeTagFilter, curationQuery, setCurationFilters, setCurationQuery]
+  );
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    fetchCurationStats()
+      .then((data) => {
+        if (cancelled) return;
+        setSampleTagCounts(data.tag_counts ?? {});
+      })
+      .catch(() => {
+        if (cancelled) return;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [datasetInfo?.name, setSampleTagCounts]);
 
   // Focus search input when opened
   React.useEffect(() => {
@@ -86,50 +148,90 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
 
       {/* Scrollable labels list */}
       <div className="flex-1 min-h-0 overflow-auto panel-scroll">
-        {legendLabels.length === 0 ? (
-          <div className="px-2 py-2 text-[11px] text-muted-foreground/50">
-            No labels available
-          </div>
-        ) : (
-          <div className="py-1 space-y-px">
-            {legendLabels.map((label) => {
-              const color =
-                label === "undefined"
-                  ? MISSING_LABEL_COLOR
-                  : labelColorMap[label] ?? FALLBACK_LABEL_COLOR;
-              const normalized = normalizeLabel(label);
-              const isActive = activeLabel === normalized;
-              const isDimmed = activeLabel && !isActive;
+        <div className="py-1 space-y-3">
+          <div>
+            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground/60">Labels</div>
+            {legendLabels.length === 0 ? (
+              <div className="px-2 py-2 text-[11px] text-muted-foreground/50">
+                No labels available
+              </div>
+            ) : (
+              <div className="space-y-px">
+                {legendLabels.map((label) => {
+                  const color =
+                    label === "undefined"
+                      ? MISSING_LABEL_COLOR
+                      : labelColorMap[label] ?? FALLBACK_LABEL_COLOR;
+                  const normalized = normalizeLabel(label);
+                  const isActive = activeLabel === normalized;
+                  const isDimmed = activeLabel && !isActive;
 
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setLabelFilter(isActive ? null : normalized)}
-                  className={cn(
-                    "flex items-center gap-2 w-full h-6 px-2 text-[12px] leading-[16px] text-left text-muted-foreground hover:text-foreground",
-                    "hover:bg-muted/40 transition-colors",
-                    isActive && "bg-muted/60 text-foreground",
-                    isDimmed && "opacity-40"
-                  )}
-                >
-                  <span
-                    className="w-2 h-2 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: color }}
-                  />
-                  <span className="truncate flex-1" title={label}>
-                    {label}
-                  </span>
-                  {hasCounts && (
-                    <span className="text-[10px] text-muted-foreground/50 font-mono tabular-nums flex-shrink-0">
-                      {labelCounts.get(label) ?? 0}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setLabelFilter(isActive ? null : normalized)}
+                      className={cn(
+                        "flex items-center gap-2 w-full h-6 px-2 text-[12px] leading-[16px] text-left text-muted-foreground hover:text-foreground",
+                        "hover:bg-muted/40 transition-colors",
+                        isActive && "bg-muted/60 text-foreground",
+                        isDimmed && "opacity-40"
+                      )}
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: color }}
+                      />
+                      <span className="truncate flex-1" title={label}>
+                        {label}
+                      </span>
+                      {hasCounts && (
+                        <span className="text-[10px] text-muted-foreground/50 font-mono tabular-nums flex-shrink-0">
+                          {labelCounts.get(label) ?? 0}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+
+          <div>
+            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground/60">Tags</div>
+            {tagEntries.length === 0 ? (
+              <div className="px-2 py-2 text-[11px] text-muted-foreground/50">
+                No tags available
+              </div>
+            ) : (
+              <div className="space-y-px">
+                {tagEntries.map(([tag, count]) => {
+                  const isActive = activeTagFilter === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => toggleTagFilter(tag)}
+                      className={cn(
+                        "flex items-center gap-2 w-full h-6 px-2 text-[12px] leading-[16px] text-left text-muted-foreground hover:text-foreground",
+                        "hover:bg-muted/40 transition-colors",
+                        isActive && "bg-muted/60 text-foreground"
+                      )}
+                    >
+                      <span className="w-2 h-2 rounded-full flex-shrink-0 bg-primary/80" />
+                      <span className="truncate flex-1" title={tag}>
+                        {tag}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground/50 font-mono tabular-nums flex-shrink-0">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </Panel>
   );

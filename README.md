@@ -1,107 +1,109 @@
-# HyperView
+# HyperView × Cosmos (nuScenes)
 
-> **Open-source dataset curation + embedding visualization (Euclidean + Poincaré disk)**
+Interactive dataset curation for **nuScenes** using **Cosmos Reason 2**, **Cosmos Curate**, and **Cosmos-Embed**.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Hyper3Labs/HyperView) [![Open in HF Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/hyper3labs/HyperView) [![Discord](https://img.shields.io/badge/Discord-hyper%C2%B3labs-5865F2?logo=discord&logoColor=white)](https://discord.gg/Az7k4Ure)
+## TODO (Top-Level Hackathon Focus)
 
-<p align="center">
-  <a href="https://huggingface.co/spaces/hyper3labs/HyperView" target="_blank">
-    <img src="https://raw.githubusercontent.com/Hyper3Labs/HyperView/main/assets/screenshot.png" alt="HyperView Screenshot" width="100%">
-  </a>
-  <br>
-  <a href="https://huggingface.co/spaces/hyper3labs/HyperView" target="_blank">Try the live demo on HuggingFace Spaces</a>
-</p>
+- [x] Dataset is **nuScenes**
+- [x] Use **Cosmos Reason 2** wiring (`cosmos_r2`) to filter/label/annotate clips
+- [x] Have a dedicated **Cosmos Curate** panel in the UI (renamed from generic curation wording)
+- [x] Use **Cosmos-Embed** embeddings for visual exploration (Euclidean + Hyperbolic)
+- [x] Keep a local fixture mode that mimics Cosmos Curate + Cosmos Reason 2 outputs for fast iteration
+- [ ] Car tracking layer on top, inspired by FiftyOne’s nuScenes flow
+  - Already done: baseline track enrichment, per-clip track metadata, bbox overlay in video panel, track sequence viewer
+  - Next: polish into a stronger track-first review workflow (better track filtering/analytics/QA UX)
 
----
+## What Is Already Done
 
-## Features
+- End-to-end ingest from `cosmos-curate` split + dedup outputs into HyperView
+- Cosmos Reason 2 caption parsing (`<think>` + `<answer>`) and annotation display
+- Cosmos-Embed import and 2D layouts for both Euclidean and Poincaré views
+- Video-centric review workflow: clip previews, video playback, timeline controls, metadata overlays
+- **Cosmos Curate panel** with:
+  - curation stats
+  - filtering by caption, motion, aesthetic, dedup status
+  - tag mutation and tag-based filtering
+- Backend APIs for video, preview, annotations, curation stats/filter, tags, and track sequences
+- SLURM helper scripts for real H100 runs plus local sync workflow
 
-- **Dual-Panel UI**: Image grid + scatter plot with bidirectional selection
-- **Euclidean/Poincaré Toggle**: Switch between standard 2D UMAP and Poincaré disk visualization
-- **HuggingFace Integration**: Load datasets directly from HuggingFace Hub
-- **Fast Embeddings**: Uses EmbedAnything for CLIP-based image embeddings
+## What Is In Progress
 
-## Updates
+- Car tracking UX refinement to match a stronger nuScenes object-track triage experience
+- Submission polish (final metrics/reporting and demo narrative packaging)
 
-- **01-02-26** — [The Geometry of Image Embeddings, Hands-on Coding Workshop](https://www.meetup.com/berlin-computer-vision-group/events/312927919/) (Berlin Computer Vision Group)
-- **17-01-26** — [The Geometry of Image Embeddings, Hands-on Coding Workshop, Part I](https://www.meetup.com/berlin-computer-vision-group/events/312636174/) (Berlin Computer Vision Group)
-- **11-12-25** — [Hacker Room Demo Day #2](https://youtu.be/KnOiaNXN3Q0?t=2483) (Merantix AI Campus Berlin) — First version of HyperView presented
+## Main Entry Points
 
-## Quick Start
+- [scripts/load_cosmos_curate.py](scripts/load_cosmos_curate.py) — Load Cosmos Curate outputs into HyperView
+- [src/hyperview/server/app.py](src/hyperview/server/app.py) — FastAPI endpoints for dataset/video/curation/tags/tracks
+- [frontend/src/components](frontend/src/components) — UI panels (including **Cosmos Curate** panel)
+- [scripts/run_cosmos_curate_slurm_real.sh](scripts/run_cosmos_curate_slurm_real.sh) — Submit real split+dedup on SLURM
+- [scripts/sync_cosmos_curate_outputs_from_slurm.sh](scripts/sync_cosmos_curate_outputs_from_slurm.sh) — Sync SLURM outputs locally
 
-**Docs:** [docs/datasets.md](docs/datasets.md) · [docs/colab.md](docs/colab.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [TESTS.md](TESTS.md)
+## Panels in the App
 
-### Installation
+- Clip Previews
+- Video
+- **Cosmos Curate**
+- Euclidean
+- Hyperbolic
+- Timeline
+- Explorer
+
+## Quick Run (Fixed Ports)
+
+- Backend: `6263`
+- Frontend: `3001`
+
+### From fixture (fast local iteration)
 
 ```bash
-uv pip install hyperview
+uv run python scripts/load_cosmos_curate.py \
+  --split-output-path /private/tmp/nuscenes_fixture_real/split_output \
+  --dataset-name nuscenes_fixture_live \
+  --persist \
+  --no-browser \
+  --port 6263
 ```
-
-### Run the Demo
 
 ```bash
-hyperview demo --samples 500
+cd frontend
+PORT=3001 npm run dev -- --webpack
 ```
 
-This will:
-1. Load 500 samples from CIFAR-100
-2. Compute CLIP embeddings
-3. Generate Euclidean and Poincaré visualizations
-4. Start the server at **http://127.0.0.1:6263**
+Open `http://127.0.0.1:3001`.
 
-### Python API
+### From real Cosmos Curate outputs
 
-```python
-import hyperview as hv
-
-# Create dataset
-dataset = hv.Dataset("my_dataset")
-
-# Load from HuggingFace
-dataset.add_from_huggingface(
-    "uoft-cs/cifar100",
-    split="train",
-    max_samples=1000
-)
-
-# Or load from local directory
-# dataset.add_images_dir("/path/to/images", label_from_folder=True)
-
-# Compute embeddings and visualization
-dataset.compute_embeddings(model="openai/clip-vit-base-patch32")
-dataset.compute_visualization()
-
-# Launch the UI
-hv.launch(dataset, port=6263)  # Opens http://127.0.0.1:6263
+```bash
+uv run python scripts/load_cosmos_curate.py \
+  --split-output-path ~/cosmos_curate_local_workspace/cookoff/split_output \
+  --dedup-output-path ~/cosmos_curate_local_workspace/cookoff/dedup_output \
+  --dedup-eps 0.01 \
+  --dataset-name cosmos_cookoff_submission \
+  --label-mode dedup-status \
+  --persist \
+  --no-browser \
+  --port 6263
 ```
 
-### Google Colab
+## Cosmos Curate Pipeline Notes
 
-See [docs/colab.md](docs/colab.md) for a fast Colab smoke test and notebook-friendly launch behavior.
+- Captioning algorithm: `cosmos_r2`
+- Embedding algorithm: `cosmos-embed1-448p` (or another Cosmos-Embed variant)
+- Dedup: semantic dedup tables + summary ingested into HyperView
 
-## Why Hyperbolic?
+For real cluster runs, use:
 
-Traditional Euclidean embeddings struggle with hierarchical data. In Euclidean space, volume grows polynomially ($r^d$), causing **[Representation Collapse](https://hyper3labs.github.io/collapse)** where minority classes get crushed together.
+- `bash scripts/run_cosmos_curate_slurm_real.sh`
+- `bash scripts/sync_cosmos_curate_outputs_from_slurm.sh`
 
-**[Hyperbolic space](https://hyper3labs.github.io/warp)** (Poincaré disk) has exponential volume growth ($e^r$), naturally preserving hierarchical structure and keeping rare classes distinct.
+These scripts are login-node safe and aligned with this repo’s fixed-port/dev workflow.
 
-**[Try the live demo on HuggingFace Spaces→](https://huggingface.co/spaces/hyper3labs/HyperView)**
+## Scope
 
-## Community
-
-**Weekly Open Discussion** — Every Tuesday at 15:00 UTC on [Discord](https://discord.gg/Az7k4Ure?event=1469730571440885944)
-
-Join us to see the latest features demoed live, walk through new code, and get help with local setup. Whether you're a core maintainer or looking for your first contribution, everyone is welcome.
-
-## Contributing
-
-Development setup, frontend hot-reload, and backend API notes live in [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Related projects
-
-- **hyper-scatter**: High-performance WebGL scatterplot engine (Euclidean + Poincaré) used by the frontend: https://github.com/Hyper3Labs/hyper-scatter
-- **hyper-models**: Non-Euclidean model zoo + ONNX exports : https://github.com/Hyper3Labs/hyper-models
+This repository is the Cosmos-focused HyperView fork for the cookoff.
+The local [cosmos-curate](cosmos-curate) clone is kept as a reference/integration dependency.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE).

@@ -1,4 +1,4 @@
-"""Create a lightweight Cosmos-Curate-like fixture for local UI development.
+"""Create a lightweight nuScenes fixture that mimics Cosmos-Curate outputs.
 
 This script builds a synthetic split output using existing MP4 clips so the
 frontend/backend can be developed without running full cosmos-curate pipelines.
@@ -15,9 +15,9 @@ Output structure:
       kmeans_centroids.npy
 
 Usage:
-  uv run python scripts/create_cookoff_fixture.py \
+  uv run python scripts/create_nuscenes_fixture.py \
     --source-clips-path /path/to/mp4s \
-    --output-root /tmp/cookoff_fixture \
+    --output-root /tmp/nuscenes_fixture \
     --num-clips 40
 """
 
@@ -69,7 +69,7 @@ def _make_preview(path: Path, *, index: int, clip_id: str) -> None:
     img = Image.new("RGB", (width, height), color=(20 + (index * 17) % 120, 40, 70 + (index * 11) % 120))
     draw = ImageDraw.Draw(img)
     draw.rectangle((16, 16, width - 16, height - 16), outline=(255, 255, 255), width=2)
-    draw.text((28, 28), f"Cookoff Fixture Clip {index + 1}", fill=(255, 255, 255))
+    draw.text((28, 28), f"nuScenes Fixture Clip {index + 1}", fill=(255, 255, 255))
     draw.text((28, 60), clip_id[:18], fill=(220, 220, 220))
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, "WEBP", quality=92)
@@ -84,9 +84,9 @@ def _make_caption(index: int) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Create synthetic Cosmos-Curate fixture")
+    parser = argparse.ArgumentParser(description="Create synthetic nuScenes Cosmos-Curate fixture")
     parser.add_argument("--source-clips-path", required=True, help="Directory containing source MP4 clips")
-    parser.add_argument("--output-root", default="/tmp/cookoff_fixture", help="Fixture output root")
+    parser.add_argument("--output-root", default="/tmp/nuscenes_fixture", help="Fixture output root")
     parser.add_argument("--num-clips", type=int, default=40, help="Number of clips to include")
     parser.add_argument(
         "--embedding-dim",

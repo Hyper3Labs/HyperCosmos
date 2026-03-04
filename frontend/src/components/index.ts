@@ -3,7 +3,7 @@ export { VideoGrid } from "./VideoGrid";
 export { ScatterPanel } from "./ScatterPanel";
 export { DockviewWorkspace } from "./DockviewWorkspace";
 export { Header } from "./Header";
-export { GlobalSeekBar } from "./GlobalSeekBar";
+export { TimelinePanel } from "./TimelinePanel";
 export { Panel, PanelFooter } from "./Panel";
 export { PanelHeader } from "./PanelHeader";
 export { PanelTitle } from "./PanelTitle";

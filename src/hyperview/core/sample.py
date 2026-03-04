@@ -2,11 +2,32 @@
 
 import base64
 import io
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
 from pydantic import BaseModel, Field
+
+SAMPLE_TAGS_METADATA_KEY = "_hyperview_tags"
+
+
+def normalize_tag(tag: str) -> str:
+    """Normalize a single tag string."""
+    return " ".join(tag.strip().split()).lower()
+
+
+def normalize_tags(tags: Iterable[str]) -> list[str]:
+    """Normalize and deduplicate a tag iterable while preserving order."""
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for tag in tags:
+        value = normalize_tag(tag)
+        if not value or value in seen:
+            continue
+        normalized.append(value)
+        seen.add(value)
+    return normalized
 
 
 class Sample(BaseModel):
@@ -62,6 +83,21 @@ class Sample(BaseModel):
         if self.thumbnail_base64 is None:
             self.thumbnail_base64 = self._encode_thumbnail(size)
 
+    def get_tags(self) -> list[str]:
+        """Return normalized sample tags."""
+        raw_tags = self.metadata.get(SAMPLE_TAGS_METADATA_KEY)
+        if not isinstance(raw_tags, list):
+            return []
+        return normalize_tags(tag for tag in raw_tags if isinstance(tag, str))
+
+    def set_tags(self, tags: Iterable[str]) -> None:
+        """Set sample tags in metadata."""
+        normalized = normalize_tags(tags)
+        if normalized:
+            self.metadata[SAMPLE_TAGS_METADATA_KEY] = normalized
+            return
+        self.metadata.pop(SAMPLE_TAGS_METADATA_KEY, None)
+
     def to_api_dict(self, include_thumbnail: bool = True) -> dict[str, Any]:
         """Convert to dictionary for API response."""
         # Ensure dimensions are populated (loads image if needed but not cached)
@@ -73,6 +109,7 @@ class Sample(BaseModel):
             "filepath": self.filepath,
             "filename": self.filename,
             "label": self.label,
+            "tags": self.get_tags(),
             "metadata": self.metadata,
             "width": self.width,
             "height": self.height,
