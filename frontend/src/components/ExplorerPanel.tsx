@@ -14,6 +14,21 @@ interface ExplorerPanelProps {
   className?: string;
 }
 
+function normalizeTagToken(tag: string): string {
+  return tag.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function hasMeaningfulCurationFilters(query: Record<string, unknown>): boolean {
+  return Object.entries(query).some(([key, value]) => {
+    if (key === "offset" || key === "limit" || key === "include_thumbnails") {
+      return false;
+    }
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "string") return value.trim().length > 0;
+    return value !== undefined && value !== null;
+  });
+}
+
 export function ExplorerPanel({ className }: ExplorerPanelProps) {
   const {
     datasetInfo,
@@ -46,7 +61,10 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
   const hasCounts = labelCounts.size > 0;
 
   const activeLabel = labelFilter ? normalizeLabel(labelFilter) : null;
-  const activeTagFilter = curationQuery?.include_tags_any?.[0] ?? null;
+  const activeTagFilters = React.useMemo(() => {
+    const tags = curationQuery?.include_tags_any ?? [];
+    return new Set(tags.map(normalizeTagToken).filter((tag) => tag.length > 0));
+  }, [curationQuery]);
 
   const tagEntries = React.useMemo(() => {
     const query = labelSearch.trim().toLowerCase();
@@ -57,33 +75,33 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
 
   const toggleTagFilter = React.useCallback(
     (tag: string) => {
+      const normalizedTag = normalizeTagToken(tag);
+      if (!normalizedTag) return;
+
       const currentQuery = curationQuery ?? {};
+      const includeAny = (currentQuery.include_tags_any ?? [])
+        .map(normalizeTagToken)
+        .filter((value, index, array) => value.length > 0 && array.indexOf(value) === index);
+      const nextTags = new Set(includeAny);
 
-      if (activeTagFilter === tag) {
-        const nextQuery = {
-          ...currentQuery,
-          include_tags_any: undefined,
-          offset: 0,
-        };
-        setCurationFilters({ includeTagsAny: "" });
-
-        const hasAnyFilter = Object.values(nextQuery).some((value) => {
-          if (Array.isArray(value)) return value.length > 0;
-          return value !== undefined && value !== null && value !== "";
-        });
-        setCurationQuery(hasAnyFilter ? nextQuery : null);
-        return;
+      if (nextTags.has(normalizedTag)) {
+        nextTags.delete(normalizedTag);
+      } else {
+        nextTags.add(normalizedTag);
       }
+
+      const includeTagsAny = Array.from(nextTags);
+      setCurationFilters({ includeTagsAny: includeTagsAny.join(", ") });
 
       const nextQuery = {
         ...currentQuery,
-        include_tags_any: [tag],
+        include_tags_any: includeTagsAny.length > 0 ? includeTagsAny : undefined,
         offset: 0,
       };
-      setCurationFilters({ includeTagsAny: tag });
-      setCurationQuery(nextQuery);
+
+      setCurationQuery(hasMeaningfulCurationFilters(nextQuery) ? nextQuery : null);
     },
-    [activeTagFilter, curationQuery, setCurationFilters, setCurationQuery]
+    [curationQuery, setCurationFilters, setCurationQuery]
   );
 
   React.useEffect(() => {
@@ -96,6 +114,7 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
       })
       .catch(() => {
         if (cancelled) return;
+        setSampleTagCounts({});
       });
 
     return () => {
@@ -206,7 +225,7 @@ export function ExplorerPanel({ className }: ExplorerPanelProps) {
             ) : (
               <div className="space-y-px">
                 {tagEntries.map(([tag, count]) => {
-                  const isActive = activeTagFilter === tag;
+                  const isActive = activeTagFilters.has(normalizeTagToken(tag));
                   return (
                     <button
                       key={tag}

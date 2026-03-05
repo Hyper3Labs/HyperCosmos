@@ -196,13 +196,6 @@ export function TimelinePanel() {
             className="h-5 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Timeline seek"
           />
-
-          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full bg-primary/70 transition-[width] duration-150 ease-out"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
         </div>
       </div>
     </Panel>

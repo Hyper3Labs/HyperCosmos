@@ -1,4 +1,7 @@
 import type {
+  CosmosCurateOptionsResponse,
+  CosmosCurateSubmitRequest,
+  CosmosCurateSubmitResponse,
   CurationFilterRequest,
   CurationFilterResponse,
   CurationStats,
@@ -12,6 +15,21 @@ import type {
 } from "@/types";
 
 const API_BASE = process.env.NODE_ENV === "development" ? "http://127.0.0.1:6263" : "";
+
+async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const data = await res.json();
+    const detail = data?.detail;
+    if (typeof detail === "string" && detail.trim().length > 0) return detail;
+    if (detail && typeof detail === "object") {
+      const message = (detail as { message?: unknown }).message;
+      if (typeof message === "string" && message.trim().length > 0) return message;
+    }
+  } catch {
+    // no-op: use fallback
+  }
+  return fallback;
+}
 
 export async function fetchDataset(): Promise<DatasetInfo> {
   const res = await fetch(`${API_BASE}/api/dataset`);
@@ -148,6 +166,34 @@ export async function fetchCurationStats(): Promise<CurationStats> {
   if (!res.ok) {
     throw new Error(`Failed to fetch curation stats: ${res.statusText}`);
   }
+  return res.json();
+}
+
+export async function fetchCosmosCurateOptions(): Promise<CosmosCurateOptionsResponse> {
+  const res = await fetch(`${API_BASE}/api/cosmos-curate/options`);
+  if (!res.ok) {
+    const message = await readErrorMessage(res, `Failed to fetch Cosmos-Curate options: ${res.statusText}`);
+    throw new Error(message);
+  }
+  return res.json();
+}
+
+export async function postCosmosCurateSubmit(
+  request: CosmosCurateSubmitRequest
+): Promise<CosmosCurateSubmitResponse> {
+  const res = await fetch(`${API_BASE}/api/cosmos-curate/submit`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!res.ok) {
+    const message = await readErrorMessage(res, `Failed to submit Cosmos-Curate job: ${res.statusText}`);
+    throw new Error(message);
+  }
+
   return res.json();
 }
 

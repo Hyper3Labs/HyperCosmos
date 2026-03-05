@@ -147,3 +147,52 @@ export interface SampleTagMutationResponse {
   tag_counts: Record<string, number>;
   tagged_samples: number;
 }
+
+export interface CosmosCurateOptionsResponse {
+  script_available: boolean;
+  defaults: CosmosCurateSubmitRequest;
+  choices: {
+    captioning_algorithm: string[];
+    embedding_algorithm: string[];
+    splitting_algorithm: string[];
+    motion_filter: string[];
+    qwen_filter: string[];
+  };
+  recommended_for_nuscenes: {
+    captioning_algorithm: string;
+    embedding_algorithm: string;
+    splitting_algorithm: string;
+    dedup_eps: number;
+    dedup_clusters: number;
+  };
+}
+
+export interface CosmosCurateSubmitRequest {
+  raw_videos_dir: string;
+  split_output_dir: string;
+  dedup_output_dir: string;
+  captioning_algorithm: string;
+  embedding_algorithm: string;
+  splitting_algorithm: string;
+  split_limit: number;
+  dedup_eps: number;
+  dedup_clusters: number;
+  transnetv2_threshold: number;
+  transnetv2_min_length_s: number;
+  transnetv2_max_length_s: number;
+  motion_filter: "disable" | "enable" | "score-only";
+  qwen_filter: "disable" | "enable" | "score-only";
+  captioning_max_output_tokens: number;
+  generate_previews: boolean;
+  split_extra_args?: string;
+  dedup_extra_args?: string;
+  dry_run?: boolean;
+}
+
+export interface CosmosCurateSubmitResponse {
+  submitted: boolean;
+  dry_run: boolean;
+  job_id: string | null;
+  command_preview: string;
+  output: string;
+}

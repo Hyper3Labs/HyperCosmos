@@ -189,7 +189,9 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
     }
 
     if (isTimelinePlaying) {
-      void video.play();
+      video.play().catch((err) => {
+        if (err.name !== "AbortError") throw err;
+      });
     } else {
       video.pause();
     }
@@ -323,7 +325,7 @@ export function VideoPanel({ className = "", sampleId }: VideoPanelProps) {
         </div>
       </div>
 
-      <div className="border-t border-border px-3 py-2 space-y-2 text-xs">
+      <div className="border-t border-border px-3 py-2 space-y-2 text-xs max-h-[42%] min-h-0 overflow-y-auto panel-scroll">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded bg-muted px-2 py-0.5">aesthetic: {formatScore(annotation?.aesthetic_score ?? null)}</span>
           <span className="rounded bg-muted px-2 py-0.5">motion: {formatScore(annotation?.motion_score ?? null)}</span>

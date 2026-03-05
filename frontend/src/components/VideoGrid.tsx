@@ -16,6 +16,21 @@ interface VideoGridProps {
   hasMore?: boolean;
 }
 
+function normalizeTagToken(tag: string): string {
+  return tag.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function hasMeaningfulCurationFilters(query: Record<string, unknown>): boolean {
+  return Object.entries(query).some(([key, value]) => {
+    if (key === "offset" || key === "limit" || key === "include_thumbnails") {
+      return false;
+    }
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "string") return value.trim().length > 0;
+    return value !== undefined && value !== null;
+  });
+}
+
 const BOX_SPACING = 2;
 const TARGET_ROW_HEIGHT = 180;
 const DEFAULT_ASPECT_RATIO = 1;
@@ -152,17 +167,6 @@ function formatDuration(seconds: number): string {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
-function captionSnippet(sample: Sample): string | null {
-  const metadata = sample.metadata as Record<string, unknown>;
-  for (const key of ["caption_answer", "first_caption", "caption_raw"]) {
-    const value = metadata[key];
-    if (typeof value === "string" && value.trim()) {
-      return value.trim();
-    }
-  }
-  return null;
-}
-
 function carTrackInfo(sample: Sample): { id: string; step: number | null; length: number | null } | null {
   const metadata = sample.metadata as Record<string, unknown>;
   const trackId = metadata.car_track_id;
@@ -211,7 +215,15 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
     videoDurations,
     previewVideoId,
     setPreviewVideoId,
+    curationQuery,
+    setCurationFilters,
+    setCurationQuery,
   } = useStore();
+
+  const activeIncludeTagSet = useMemo(() => {
+    const tags = curationQuery?.include_tags_any ?? [];
+    return new Set(tags.map(normalizeTagToken).filter((tag) => tag.length > 0));
+  }, [curationQuery]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -340,6 +352,38 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
     [samples, selectedIds, toggleSelection, addToSelection, setActiveVideoId]
   );
 
+  const handleTagChipClick = useCallback(
+    (tag: string, event: React.MouseEvent<HTMLButtonElement>) => {
+      event.stopPropagation();
+
+      const normalizedTag = normalizeTagToken(tag);
+      if (!normalizedTag) return;
+
+      const currentQuery = curationQuery ?? {};
+      const includeAny = (currentQuery.include_tags_any ?? [])
+        .map(normalizeTagToken)
+        .filter((value, index, array) => value.length > 0 && array.indexOf(value) === index);
+
+      const nextTags = new Set(includeAny);
+      if (nextTags.has(normalizedTag)) {
+        nextTags.delete(normalizedTag);
+      } else {
+        nextTags.add(normalizedTag);
+      }
+
+      const includeTagsAny = Array.from(nextTags);
+      const nextQuery = {
+        ...currentQuery,
+        include_tags_any: includeTagsAny.length > 0 ? includeTagsAny : undefined,
+        offset: 0,
+      };
+
+      setCurationFilters({ includeTagsAny: includeTagsAny.join(", ") });
+      setCurationQuery(hasMeaningfulCurationFilters(nextQuery) ? nextQuery : null);
+    },
+    [curationQuery, setCurationFilters, setCurationQuery]
+  );
+
   const virtualRows = virtualizer.getVirtualItems();
 
   return (
@@ -381,7 +425,6 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
                     const isVideo = hasVideo(sample);
                     const showPreview = isVideo && previewVideoId === sample.id;
                     const isActiveVideo = activeVideoId === sample.id;
-                    const caption = captionSnippet(sample);
                     const showVideoPreview = isVideo && !unavailablePreviewIds.has(sample.id);
                     const knownDuration = videoDurations[sample.id] ?? metadataDuration(sample);
                     const durationLabel = knownDuration ? formatDuration(knownDuration) : null;
@@ -404,10 +447,10 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
                         }}
                         className={`
                           overflow-hidden cursor-pointer
-                          transition-shadow duration-150 ease-out bg-black/30
-                          ${isSelected ? "ring-2 ring-inset ring-primary" : ""}
-                          ${isActiveVideo && !isSelected ? "ring-2 ring-inset ring-primary/70" : ""}
-                          ${isHovered && !isSelected ? "ring-2 ring-inset ring-primary/50" : ""}
+                          transition-shadow duration-150 ease-out bg-muted/40
+                          ${isSelected ? "ring-2 ring-inset ring-foreground/70" : ""}
+                          ${isActiveVideo && !isSelected ? "ring-2 ring-inset ring-foreground/50" : ""}
+                          ${isHovered && !isSelected ? "ring-2 ring-inset ring-foreground/35" : ""}
                         `}
                         onClick={(e) => handleClick(sample, e)}
                         onMouseEnter={() => {
@@ -431,8 +474,7 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
                           <video
                             ref={(node) => setPreviewVideoRef(sample.id, node)}
                             src={getVideoUrl(sample.id)}
-                            poster={sample.thumbnail ? `data:image/jpeg;base64,${sample.thumbnail}` : undefined}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover bg-muted"
                             muted
                             loop={showPreview}
                             playsInline
@@ -465,7 +507,7 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
                           <img
                             src={`data:image/jpeg;base64,${sample.thumbnail}`}
                             alt={sample.filename}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover bg-muted"
                             loading="lazy"
                           />
                         ) : (
@@ -482,19 +524,19 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
 
                         {track && (
                           <div
-                            className={`absolute left-1 flex flex-col overflow-hidden rounded border border-blue-500/30 bg-gradient-to-r from-blue-900/80 to-blue-800/80 shadow-[0_0_8px_rgba(59,130,246,0.4)] backdrop-blur-sm ${durationLabel ? "top-6" : "top-1"}`}
+                            className={`absolute left-1 flex flex-col overflow-hidden rounded border border-white/20 bg-black/70 shadow-sm backdrop-blur-sm ${durationLabel ? "top-6" : "top-1"}`}
                           >
-                            <div className="flex items-center gap-1 px-1.5 py-0.5 text-blue-100 text-[10px] font-medium">
-                              <Route className="w-3 h-3 text-blue-400" />
+                            <div className="flex items-center gap-1 px-1.5 py-0.5 text-white text-[10px] font-medium">
+                              <Route className="w-3 h-3 text-white/70" />
                               <span className="truncate max-w-[80px]">{track.id.split('-').slice(-2).join('-')}</span>
                               {typeof track.step === "number" && typeof track.length === "number" && (
-                                <span className="text-blue-300 ml-0.5">{track.step}/{track.length}</span>
+                                <span className="text-white/70 ml-0.5">{track.step}/{track.length}</span>
                               )}
                             </div>
                             {typeof track.step === "number" && typeof track.length === "number" && track.length > 0 && (
-                              <div className="h-0.5 w-full bg-blue-950">
-                                <div 
-                                  className="h-full bg-blue-400 shadow-[0_0_4px_rgba(96,165,250,0.8)]" 
+                              <div className="h-0.5 w-full bg-white/20">
+                                <div
+                                  className="h-full bg-white/70"
                                   style={{ width: `${(track.step / track.length) * 100}%` }}
                                 />
                               </div>
@@ -509,12 +551,19 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
                         {sampleTags.length > 0 && (
                           <div className="absolute left-1 right-1 bottom-4 flex flex-wrap gap-1">
                             {sampleTags.slice(0, 2).map((tag) => (
-                              <span
+                              <button
                                 key={`${sample.id}-${tag}`}
-                                className="rounded bg-primary/85 px-1 py-0.5 text-[10px] leading-none text-primary-foreground"
+                                type="button"
+                                className={`rounded px-1 py-0.5 text-[10px] leading-none text-white ${
+                                  activeIncludeTagSet.has(normalizeTagToken(tag))
+                                    ? "bg-primary/80"
+                                    : "bg-black/70"
+                                }`}
+                                onClick={(event) => handleTagChipClick(tag, event)}
+                                title="Toggle curation tag filter"
                               >
                                 {tag}
-                              </span>
+                              </button>
                             ))}
                             {sampleTags.length > 2 && (
                               <span className="rounded bg-black/70 px-1 py-0.5 text-[10px] leading-none text-white">
@@ -524,16 +573,8 @@ export function VideoGrid({ samples, onLoadMore, hasMore }: VideoGridProps) {
                           </div>
                         )}
 
-                        {caption && (
-                          <div className="absolute bottom-0.5 left-0.5 right-0.5">
-                            <span className="inline-block px-1 py-0.5 text-[10px] leading-tight truncate max-w-full bg-black/70 text-white">
-                              {caption}
-                            </span>
-                          </div>
-                        )}
-
                         {isSelected && (
-                          <div className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                          <div className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full border border-blue-400/60 bg-black/80 flex items-center justify-center">
                             <CheckIcon />
                           </div>
                         )}

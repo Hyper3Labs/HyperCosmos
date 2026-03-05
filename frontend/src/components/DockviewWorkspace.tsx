@@ -33,7 +33,7 @@ import { CurationPanel } from "./CurationPanel";
 import { HyperViewLogo } from "./icons";
 import { PanelTitle } from "./PanelTitle";
 
-const LAYOUT_STORAGE_KEY = "hyperview:dockview-layout:v4";
+const LAYOUT_STORAGE_KEY = "hyperview:dockview-layout:v6";
 
 // Panel IDs
 const PANEL = {
@@ -48,6 +48,8 @@ const PANEL = {
   BOTTOM_PLACEHOLDER: "bottom-placeholder",
 } as const;
 
+const CURATION_PANEL_TITLE = "Cosmos Curate";
+
 const CENTER_PANEL_IDS = [
   PANEL.GRID,
   PANEL.VIDEO,
@@ -60,7 +62,7 @@ const CENTER_PANEL_IDS = [
 export const CENTER_PANEL_DEFS = [
   { id: PANEL.GRID, label: "Clip Previews", icon: Grid3X3 },
   { id: PANEL.VIDEO, label: "Video", icon: Film },
-  { id: PANEL.CURATION, label: "Cosmos Curate", icon: SlidersHorizontal },
+  { id: PANEL.CURATION, label: CURATION_PANEL_TITLE, icon: SlidersHorizontal },
   { id: PANEL.SCATTER_EUCLIDEAN, label: "Euclidean", icon: Circle },
   { id: PANEL.SCATTER_POINCARE, label: "Hyperbolic", icon: Disc },
 ] as const;
@@ -106,6 +108,10 @@ function getCenterAnchorPanel(api: DockviewApi) {
 
   const fallback = api.panels.find((panel) => !NON_ANCHOR_PANEL_IDS.has(panel.id));
   return fallback ?? api.activePanel;
+}
+
+function hasCenterPanels(api: DockviewApi): boolean {
+  return CENTER_PANEL_IDS.some((id) => !!api.getPanel(id));
 }
 
 function getZonePosition(zone: "left" | "right" | "bottom") {
@@ -195,7 +201,7 @@ export function useDockviewApi() {
           api.addPanel({
             id: PANEL.CURATION,
             component: "curation",
-            title: "Cosmos Curate",
+            title: CURATION_PANEL_TITLE,
             tabComponent: "curationTab",
             renderer: "always",
             ...baseOptions,
@@ -543,6 +549,13 @@ function applyZonePolicies(api: DockviewApi) {
   }
 }
 
+function enforcePanelTitles(api: DockviewApi) {
+  const curationPanel = api.getPanel(PANEL.CURATION);
+  if (curationPanel && curationPanel.api.title !== CURATION_PANEL_TITLE) {
+    curationPanel.api.setTitle(CURATION_PANEL_TITLE);
+  }
+}
+
 // -----------------------------------------------------------------------------
 // Workspace Component - the actual dockview renderer
 // -----------------------------------------------------------------------------
@@ -559,27 +572,14 @@ export function DockviewWorkspace() {
       const fallbackLayout = !euclideanLayout && !poincareLayout ? layouts[0] : null;
       const hasLayouts = layouts.length > 0;
 
-      // Create the grid panel first (center zone)
-      const gridPanel =
-        api.getPanel(PANEL.GRID) ??
-        api.addPanel({
-          id: PANEL.GRID,
-          component: "grid",
-          title: "Clip Previews",
-          tabComponent: "samplesTab",
-          renderer: "always",
-        });
-
-      api.getPanel(PANEL.VIDEO) ??
+      // Middle center group: Video + Cosmos Curate (tabs)
+      const middlePanel =
+        api.getPanel(PANEL.VIDEO) ??
         api.addPanel({
           id: PANEL.VIDEO,
           component: "video",
           title: "Video",
           tabComponent: "videoTab",
-          position: {
-            referencePanel: gridPanel.id,
-            direction: "within",
-          },
           renderer: "always",
         });
 
@@ -587,11 +587,29 @@ export function DockviewWorkspace() {
         api.addPanel({
           id: PANEL.CURATION,
           component: "curation",
-          title: "Cosmos Curate",
+          title: CURATION_PANEL_TITLE,
           tabComponent: "curationTab",
           position: {
-            referencePanel: gridPanel.id,
+            referencePanel: middlePanel.id,
             direction: "within",
+          },
+          renderer: "always",
+        });
+
+      // Keep Video as the initially selected tab in the middle group.
+      middlePanel.api.setActive();
+
+      // Left center group: Clip previews
+      const gridPanel =
+        api.getPanel(PANEL.GRID) ??
+        api.addPanel({
+          id: PANEL.GRID,
+          component: "grid",
+          title: "Clip Previews",
+          tabComponent: "samplesTab",
+          position: {
+            referencePanel: middlePanel.id,
+            direction: "left",
           },
           renderer: "always",
         });
@@ -611,36 +629,11 @@ export function DockviewWorkspace() {
               geometry: "euclidean" as Geometry,
             },
             position: {
-              referencePanel: gridPanel.id,
+              referencePanel: middlePanel.id,
               direction: "right",
             },
             renderer: "always",
           });
-      }
-
-      if (hasLayouts && poincareLayout) {
-        const position = scatterPanel
-          ? { referencePanel: scatterPanel.id, direction: "within" as const }
-          : { referencePanel: gridPanel.id, direction: "right" as const };
-
-        const poincarePanel =
-          api.getPanel(PANEL.SCATTER_POINCARE) ??
-          api.addPanel({
-            id: PANEL.SCATTER_POINCARE,
-            component: "scatter",
-            title: "Hyperbolic",
-            tabComponent: "hyperbolicTab",
-            params: {
-              layoutKey: poincareLayout.layout_key,
-              geometry: "poincare" as Geometry,
-            },
-            position,
-            renderer: "always",
-          });
-
-        if (!scatterPanel) {
-          scatterPanel = poincarePanel;
-        }
       }
 
       if (!hasLayouts) {
@@ -655,24 +648,8 @@ export function DockviewWorkspace() {
               geometry: "euclidean" as Geometry,
             },
             position: {
-              referencePanel: gridPanel.id,
+              referencePanel: middlePanel.id,
               direction: "right",
-            },
-            renderer: "always",
-          });
-
-        api.getPanel(PANEL.SCATTER_POINCARE) ??
-          api.addPanel({
-            id: PANEL.SCATTER_POINCARE,
-            component: "scatter",
-            title: "Hyperbolic",
-            tabComponent: "hyperbolicTab",
-            params: {
-              geometry: "poincare" as Geometry,
-            },
-            position: {
-              referencePanel: euclideanPanel.id,
-              direction: "within" as const,
             },
             renderer: "always",
           });
@@ -690,7 +667,7 @@ export function DockviewWorkspace() {
               layoutKey: fallbackLayout.layout_key,
             },
             position: {
-              referencePanel: gridPanel.id,
+              referencePanel: middlePanel.id,
               direction: "right",
             },
             renderer: "always",
@@ -753,6 +730,9 @@ export function DockviewWorkspace() {
             buildDefaultLayout(event.api);
           }
 
+          // Keep key tab titles stable even with older persisted layouts.
+          enforcePanelTitles(event.api);
+
           // Re-apply side-zone policies after restore (header hidden, no-drop targets, etc)
           applyZonePolicies(event.api);
           
@@ -760,6 +740,12 @@ export function DockviewWorkspace() {
           setLeftPanelOpen(!!event.api.getPanel(PANEL.EXPLORER));
           setRightPanelOpen(!!event.api.getPanel(PANEL.RIGHT_PLACEHOLDER));
           setBottomPanelOpen(!!event.api.getPanel(PANEL.BOTTOM_PLACEHOLDER));
+
+          // Recover from stale/corrupt saved layouts that have no center content.
+          if (!hasCenterPanels(event.api)) {
+            localStorage.removeItem(LAYOUT_STORAGE_KEY);
+            buildDefaultLayout(event.api);
+          }
           return;
         } catch (err) {
           console.warn("Failed to restore dock layout, resetting.", err);
@@ -797,10 +783,22 @@ export function DockviewWorkspace() {
       if (e.id === PANEL.EXPLORER) setLeftPanelOpen(false);
       if (e.id === PANEL.RIGHT_PLACEHOLDER) setRightPanelOpen(false);
       if (e.id === PANEL.BOTTOM_PLACEHOLDER) setBottomPanelOpen(false);
+
+      // Keep the workspace usable when the last center panel gets closed.
+      if (!hasCenterPanels(api)) {
+        localStorage.removeItem(LAYOUT_STORAGE_KEY);
+        buildDefaultLayout(api);
+      }
     });
 
     return () => disposable.dispose();
-  }, [ctx.api, setLeftPanelOpen, setRightPanelOpen, setBottomPanelOpen]);
+  }, [
+    buildDefaultLayout,
+    ctx.api,
+    setLeftPanelOpen,
+    setRightPanelOpen,
+    setBottomPanelOpen,
+  ]);
 
   // When a real panel is dropped into a placeholder group, close the placeholder
   useEffect(() => {
