@@ -73,6 +73,7 @@ AGENTS.md
 .github/hooks/
 .github/skills/
 .agents/
+.specstory/
 
 # Generated version file (hatch-vcs)
 src/hyperview/_version.py
@@ -81,3 +82,6 @@ src/hyperview/_version.py
 cosmos-curate/
 video-search-and-summarization/
 submission/
+context/
+data/
+artifacts/

@@ -1,108 +1,125 @@
 # HyperView × Cosmos (nuScenes)
 
-Interactive dataset curation for **nuScenes** using **Cosmos Reason 2**, **Cosmos Curate**, and **Cosmos-Embed**.
+Interactive dataset curation for nuScenes using Cosmos Reason 2, Cosmos Curate, and Cosmos-Embed.
 
-## TODO (Top-Level Hackathon Focus)
+## Quickstart
 
-- [x] Dataset is **nuScenes**
-- [x] Use **Cosmos Reason 2** wiring (`cosmos_r2`) to filter/label/annotate clips
-- [x] Have a dedicated **Cosmos Curate** panel in the UI (renamed from generic curation wording)
-- [x] Use **Cosmos-Embed** embeddings for visual exploration (Euclidean + Hyperbolic)
-- [x] Keep a local fixture mode that mimics Cosmos Curate + Cosmos Reason 2 outputs for fast iteration
-- [ ] Car tracking layer on top, inspired by FiftyOne’s nuScenes flow
-  - Already done: baseline track enrichment, per-clip track metadata, bbox overlay in video panel, track sequence viewer
-  - Next: polish into a stronger track-first review workflow (better track filtering/analytics/QA UX)
+This repo ships a precomputed nuScenes bundle at `artifacts/nuscenes_r2_e1`.
+Use this path for the default local run.
 
-## What Is Already Done
+1. Clone and enter the repo.
 
-- End-to-end ingest from `cosmos-curate` split + dedup outputs into HyperView
-- Cosmos Reason 2 caption parsing (`<think>` + `<answer>`) and annotation display
-- Cosmos-Embed import and 2D layouts for both Euclidean and Poincaré views
-- Video-centric review workflow: clip previews, video playback, timeline controls, metadata overlays
-- **Cosmos Curate panel** with:
-  - curation stats
-  - filtering by caption, motion, aesthetic, dedup status
-  - tag mutation and tag-based filtering
-- Backend APIs for video, preview, annotations, curation stats/filter, tags, and track sequences
-- SLURM helper scripts for real H100 runs plus local sync workflow
+```bash
+git clone https://github.com/Hyper3Labs/nvidia-hyper.git
+cd nvidia-hyper
+```
 
-## What Is In Progress
+2. Install dependencies.
 
-- Car tracking UX refinement to match a stronger nuScenes object-track triage experience
-- Submission polish (final metrics/reporting and demo narrative packaging)
+```bash
+uv sync
+cd frontend && npm install && cd ..
+```
 
-## Main Entry Points
-
-- [scripts/load_cosmos_curate.py](scripts/load_cosmos_curate.py) — Load Cosmos Curate outputs into HyperView
-- [src/hyperview/server/app.py](src/hyperview/server/app.py) — FastAPI endpoints for dataset/video/curation/tags/tracks
-- [frontend/src/components](frontend/src/components) — UI panels (including **Cosmos Curate** panel)
-- [scripts/run_cosmos_curate_slurm_real.sh](scripts/run_cosmos_curate_slurm_real.sh) — Submit real split+dedup on SLURM
-- [scripts/sync_cosmos_curate_outputs_from_slurm.sh](scripts/sync_cosmos_curate_outputs_from_slurm.sh) — Sync SLURM outputs locally
-
-## Panels in the App
-
-- Clip Previews
-- Video
-- **Cosmos Curate**
-- Euclidean
-- Hyperbolic
-- Timeline
-- Explorer
-
-## Quick Run (Fixed Ports)
-
-- Backend: `6263`
-- Frontend: `3001`
-
-### From fixture (fast local iteration)
+3. Start backend on the fixed port (`6263`).
 
 ```bash
 uv run python scripts/load_cosmos_curate.py \
-  --split-output-path /private/tmp/nuscenes_fixture_real/split_output \
-  --dataset-name nuscenes_fixture_live \
-  --persist \
-  --no-browser \
-  --port 6263
+	--split-output-path ./artifacts/nuscenes_r2_e1/split_output \
+	--dataset-name nuscenes_r2_e1 \
+	--no-persist \
+	--no-browser \
+	--port 6263
 ```
+
+4. Start frontend on the fixed port (`3001`).
 
 ```bash
 cd frontend
-PORT=3001 npm run dev -- --webpack
+PORT=3001 npm run dev
 ```
 
-Open `http://127.0.0.1:3001`.
+5. Open `http://127.0.0.1:3001`.
 
-### From real Cosmos Curate outputs
+## Recompute nuScenes Annotations And Embeddings
+
+We currently include pre-computed annotation (Cosmos-Reason-2-8B) and embeddings (Cosmos-Embed1) under artifacts/nuscenes_r2_e1
+
+Use this when you want to regenerate Cosmos-Curate outputs (captions + embeddings) from source videos.
+
+1. Ensure your raw videos are available for the SLURM workflow at:
+`~/cosmos_curate_local_workspace/cookoff/raw_videos/` (cluster side).
+
+2. Submit split+dedup on SLURM:
 
 ```bash
-uv run python scripts/load_cosmos_curate.py \
-  --split-output-path ~/cosmos_curate_local_workspace/cookoff/split_output \
-  --dedup-output-path ~/cosmos_curate_local_workspace/cookoff/dedup_output \
-  --dedup-eps 0.01 \
-  --dataset-name cosmos_cookoff_submission \
-  --label-mode dedup-status \
-  --persist \
-  --no-browser \
-  --port 6263
+bash scripts/run_cosmos_curate_slurm.sh
 ```
 
-## Cosmos Curate Pipeline Notes
+3. Sync results back locally:
 
-- Captioning algorithm: `cosmos_r2`
-- Embedding algorithm: `cosmos-embed1-448p` (or another Cosmos-Embed variant)
-- Dedup: semantic dedup tables + summary ingested into HyperView
+```bash
+bash scripts/sync_cosmos_curate_outputs_from_slurm.sh
+```
 
-For real cluster runs, use:
+4. Refresh the shipped bundle from synced outputs:
 
-- `bash scripts/run_cosmos_curate_slurm_real.sh`
-- `bash scripts/sync_cosmos_curate_outputs_from_slurm.sh`
+```bash
+mkdir -p artifacts/nuscenes_r2_e1/split_output
+rsync -av --delete \
+	"$HOME/cosmos_curate_local_workspace/cookoff/split_output/" \
+	"artifacts/nuscenes_r2_e1/split_output/"
+```
 
-These scripts are login-node safe and aligned with this repo’s fixed-port/dev workflow.
+5. Reload backend from `artifacts/nuscenes_r2_e1/split_output` (same command as quickstart).
 
-## Scope
+## Dedicated SLURM Helpers (Single Stage)
 
-This repository is the Cosmos-focused HyperView fork for the cookoff.
-The local [cosmos-curate](cosmos-curate) clone is kept as a reference/integration dependency.
+These scripts are cluster-agnostic wrappers around `cosmos-curate slurm submit`.
+Run them from your local machine and configure via env vars.
+
+- Required on most clusters: `CONTAINER_IMAGE` (absolute path on cluster).
+- Common overrides: `LOGIN_NODE`, `SLURM_USERNAME`, `SLURM_ACCOUNT`, `SLURM_PARTITION`, `SLURM_GRES`, `SLURM_TIME`, `RAW_VIDEOS_DIR`, `SPLIT_OUTPUT_DIR`.
+
+### Cosmos-Embed1 embeddings -> parquet (no captions)
+
+```bash
+CONTAINER_IMAGE=/path/on/cluster/cosmos-curate_1.0.0.sqsh \
+RAW_VIDEOS_DIR=/config/cookoff/raw_videos/ \
+SPLIT_OUTPUT_DIR=/config/cookoff/split_output/ \
+EMBEDDING_ALGORITHM=cosmos-embed1-448p \
+bash scripts/run_cosmos_embed1_parquet_slurm.sh
+```
+
+### Cosmos-Reason2 annotations only (no embeddings)
+
+```bash
+CONTAINER_IMAGE=/path/on/cluster/cosmos-curate_1.0.0.sqsh \
+RAW_VIDEOS_DIR=/config/cookoff/raw_videos/ \
+SPLIT_OUTPUT_DIR=/config/cookoff/split_output/ \
+CAPTIONING_ALGORITHM=cosmos_r2 \
+bash scripts/run_cosmos_reason2_annotations_slurm.sh
+```
+
+## Fixture Workflow (Testing/Development Only)
+
+Use fixture mode only for smoke tests and UI iteration. We used the fixtures for quick iteration on the UI
+
+```bash
+# Optional: fetch sample nuScenes frames when no local frames are available.
+uv run python scripts/download_nuscenes_hf.py
+
+# Build fixture artifacts.
+uv run python scripts/create_nuscenes_fixture.py
+
+# Serve fixture dataset.
+uv run python scripts/load_cosmos_curate.py \
+	--split-output-path ./artifacts/nuscenes_fixture/split_output \
+	--dataset-name nuscenes_fixture_live \
+	--no-persist \
+	--no-browser \
+	--port 6263
+```
 
 ## License
 
