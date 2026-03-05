@@ -8,7 +8,7 @@ This script builds a HyperView dataset directly from Cosmos-Curate artifacts:
 It then:
 1) adds clip samples with preview thumbnails,
 2) imports precomputed embeddings as a HyperView space,
-3) computes Euclidean + Poincaré 2D layouts,
+3) computes Euclidean (and optional Poincaré) 2D layouts,
 4) launches HyperView.
 """
 
@@ -20,6 +20,7 @@ import csv
 import io
 import json
 import pickle
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +52,10 @@ def _normalize_embedding_algorithm(raw_name: str | None) -> str:
         "internvideo2-mm": "internvideo2",
         "iv2": "internvideo2",
         "cosmos-embed1": "cosmos-embed1-224p",
+        # HuggingFace model IDs → short canonical names
+        "nvidia/cosmos-embed1-224p": "cosmos-embed1-224p",
+        "nvidia/cosmos-embed1-336p": "cosmos-embed1-336p",
+        "nvidia/cosmos-embed1-448p": "cosmos-embed1-448p",
     }
     return aliases.get(name, name)
 
@@ -98,7 +103,14 @@ def _embedding_parquet_dir(split_output_path: Path, embedding_algorithm: str) ->
         return split_output_path / "iv2_embd_parquet"
     if algo.startswith("cosmos-embed1"):
         return split_output_path / "ce1_embd_parquet"
-    return split_output_path / f"{algo}_embd_parquet"
+    # For arbitrary models, try a named dir first, fall back to ce1_embd_parquet.
+    candidate = split_output_path / f"{algo.replace('/', '_')}_embd_parquet"
+    if candidate.exists():
+        return candidate
+    fallback = split_output_path / "ce1_embd_parquet"
+    if fallback.exists():
+        return fallback
+    return candidate
 
 
 def _embedding_pickle_dir(split_output_path: Path, embedding_algorithm: str) -> Path:
@@ -107,7 +119,14 @@ def _embedding_pickle_dir(split_output_path: Path, embedding_algorithm: str) -> 
         return split_output_path / "iv2_embd"
     if algo.startswith("cosmos-embed1"):
         return split_output_path / "ce1_embd"
-    return split_output_path / f"{algo}_embd"
+    # For arbitrary models, try a named dir first, fall back to ce1_embd.
+    candidate = split_output_path / f"{algo.replace('/', '_')}_embd"
+    if candidate.exists():
+        return candidate
+    fallback = split_output_path / "ce1_embd"
+    if fallback.exists():
+        return fallback
+    return candidate
 
 
 def _embedding_model_id(embedding_algorithm: str) -> str:
@@ -206,23 +225,129 @@ def _extract_reasoning_and_answer(caption_text: str | None) -> tuple[str | None,
     if not caption_text:
         return None, None
 
+    text = caption_text.strip()
+    if not text:
+        return None, None
+
+    lowered = text.lower()
+
     reasoning: str | None = None
     answer: str | None = None
 
-    think_start = caption_text.find("<think>")
-    think_end = caption_text.find("</think>")
-    if think_start != -1 and think_end != -1 and think_end > think_start:
-        reasoning = caption_text[think_start + len("<think>") : think_end].strip() or None
+    think_start = lowered.find("<think>")
+    think_end = lowered.find("</think>")
+    answer_start = lowered.find("<answer>")
+    answer_end = lowered.find("</answer>")
 
-    answer_start = caption_text.find("<answer>")
-    answer_end = caption_text.find("</answer>")
-    if answer_start != -1 and answer_end != -1 and answer_end > answer_start:
-        answer = caption_text[answer_start + len("<answer>") : answer_end].strip() or None
+    if think_start != -1:
+        section_start = think_start + len("<think>")
+        section_end_candidates = [
+            idx
+            for idx in (think_end, answer_start)
+            if idx != -1 and idx > section_start
+        ]
+        section_end = min(section_end_candidates) if section_end_candidates else len(text)
+        reasoning = text[section_start:section_end].strip() or None
+
+    if answer_start != -1:
+        section_start = answer_start + len("<answer>")
+        section_end = answer_end if answer_end != -1 and answer_end > section_start else len(text)
+        answer = text[section_start:section_end].strip() or None
 
     if answer is None:
-        answer = caption_text.strip() or None
+        cleaned = text
+
+        # If we have a think section but no parsable answer section, remove it first.
+        if think_start != -1:
+            if think_end != -1 and think_end > think_start:
+                cleaned = cleaned[:think_start] + cleaned[think_end + len("</think>") :]
+            elif answer_start != -1 and answer_start > think_start:
+                cleaned = cleaned[:think_start] + cleaned[answer_start:]
+            else:
+                cleaned = cleaned[:think_start]
+
+        cleaned = re.sub(r"</?\\s*(think|answer)\\s*>", " ", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\\s+", " ", cleaned).strip()
+        answer = cleaned or text
 
     return reasoning, answer
+
+
+def _resolve_clip_video_path(*, split_output_path: Path, clip_id: str, clip_location: Any) -> str | None:
+    candidates: list[Path] = []
+
+    if isinstance(clip_location, str) and clip_location.strip():
+        raw_path = Path(clip_location.strip()).expanduser()
+        candidates.append(raw_path if raw_path.is_absolute() else split_output_path / raw_path)
+
+    candidates.append(split_output_path / "clips" / f"{clip_id}.mp4")
+
+    for candidate in candidates:
+        if candidate.exists() and candidate.is_file():
+            return str(candidate.resolve())
+
+    if candidates:
+        # Keep a normalized absolute path for debuggability even when file is missing.
+        return str(candidates[0].resolve())
+
+    return None
+
+
+def _infer_scene_type_label(*, caption_answer: str | None, caption_text: str | None) -> str | None:
+    text = (caption_answer or caption_text or "").strip().lower()
+    if not text:
+        return None
+
+    def _has_any(keywords: tuple[str, ...]) -> bool:
+        return any(keyword in text for keyword in keywords)
+
+    if _has_any((
+        "highway merge",
+        "merge lane",
+        "merging",
+        "on-ramp",
+        "off-ramp",
+        "freeway",
+        "highway",
+        "expressway",
+    )):
+        return "highway-merge"
+
+    if _has_any((
+        "crosswalk",
+        "zebra crossing",
+        "pedestrian crossing",
+        "pedestrians crossing",
+    )):
+        return "crosswalk"
+
+    if _has_any((
+        "intersection",
+        "junction",
+        "traffic signal",
+        "traffic light",
+        "no turn on red",
+        "turn lane",
+    )):
+        return "intersection"
+
+    if _has_any((
+        "urban road",
+        "city street",
+        "street",
+        "road",
+        "lane",
+        "lane marker",
+        "oncoming traffic",
+        "vehicle",
+        "cars",
+        "bus",
+        "truck",
+        "pedestrian",
+    )):
+        return "urban-road"
+
+    return None
 
 
 def _default_label(
@@ -230,6 +355,8 @@ def _default_label(
     label_mode: str,
     source_video: str,
     keep_flag: bool | None,
+    caption: str | None,
+    caption_answer: str | None,
 ) -> str:
     if label_mode == "dedup-status":
         if keep_flag is True:
@@ -237,6 +364,16 @@ def _default_label(
         if keep_flag is False:
             return "removed"
         return "unknown"
+
+    if label_mode == "scene-type":
+        scene_label = _infer_scene_type_label(caption_answer=caption_answer, caption_text=caption)
+        if scene_label:
+            return scene_label
+        if (caption_answer or caption):
+            # Favor a broad, useful road-scene bucket over unknown for captioned clips.
+            return "urban-road"
+        return "unknown"
+
     return Path(source_video).stem or "unknown"
 
 
@@ -343,11 +480,11 @@ def _build_clip_records(
 
         source_video = str(row.get("source_video", ""))
         clip_location = row.get("clip_location")
-        video_path = str(clip_location).strip() if clip_location else ""
-        if not video_path:
-            default_clip = split_output_path / "clips" / f"{clip_id}.mp4"
-            if default_clip.exists():
-                video_path = str(default_clip)
+        video_path = _resolve_clip_video_path(
+            split_output_path=split_output_path,
+            clip_id=clip_id,
+            clip_location=clip_location,
+        ) or ""
 
         keep_flag = dedup_keep_map.get(clip_id)
         cosine_sim_score = dedup_score_map.get(clip_id)
@@ -384,7 +521,13 @@ def _build_clip_records(
             "preview_is_placeholder": preview_path == placeholder_path,
         }
 
-        label = _default_label(label_mode=label_mode, source_video=source_video, keep_flag=keep_flag)
+        label = _default_label(
+            label_mode=label_mode,
+            source_video=source_video,
+            keep_flag=keep_flag,
+            caption=caption,
+            caption_answer=caption_answer,
+        )
         sample_filepath = video_path or str(preview_path)
 
         records.append(
@@ -624,9 +767,14 @@ def _manual_small_layout_coords(num_points: int, *, poincare: bool) -> np.ndarra
     return coords
 
 
-def _create_small_layouts(dataset: hv.Dataset, *, space_key: str, ids: list[str]) -> None:
+def _create_small_layouts(
+    dataset: hv.Dataset,
+    *,
+    space_key: str,
+    ids: list[str],
+    include_poincare: bool,
+) -> None:
     euclidean_key = make_layout_key(space_key, method="manual", geometry="euclidean")
-    poincare_key = make_layout_key(space_key, method="manual", geometry="poincare")
 
     dataset._storage.ensure_layout(
         layout_key=euclidean_key,
@@ -635,35 +783,61 @@ def _create_small_layouts(dataset: hv.Dataset, *, space_key: str, ids: list[str]
         geometry="euclidean",
         params={"reason": "too_few_samples_for_umap"},
     )
-    dataset._storage.ensure_layout(
-        layout_key=poincare_key,
-        space_key=space_key,
-        method="manual",
-        geometry="poincare",
-        params={"reason": "too_few_samples_for_umap"},
-    )
 
     dataset._storage.add_layout_coords(euclidean_key, ids, _manual_small_layout_coords(len(ids), poincare=False))
-    dataset._storage.add_layout_coords(poincare_key, ids, _manual_small_layout_coords(len(ids), poincare=True))
+
+    if include_poincare:
+        poincare_key = make_layout_key(space_key, method="manual", geometry="poincare")
+        dataset._storage.ensure_layout(
+            layout_key=poincare_key,
+            space_key=space_key,
+            method="manual",
+            geometry="poincare",
+            params={"reason": "too_few_samples_for_umap"},
+        )
+        dataset._storage.add_layout_coords(
+            poincare_key,
+            ids,
+            _manual_small_layout_coords(len(ids), poincare=True),
+        )
+
+
+def _purge_layouts_by_geometry(dataset: hv.Dataset, *, space_key: str, geometry: str) -> int:
+    removed = 0
+    for layout in dataset.list_layouts():
+        if getattr(layout, "space_key", None) != space_key:
+            continue
+        if getattr(layout, "geometry", None) != geometry:
+            continue
+        layout_key = getattr(layout, "layout_key", None)
+        if isinstance(layout_key, str) and dataset._storage.delete_layout(layout_key):
+            removed += 1
+    return removed
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load Cosmos-Curate outputs into HyperView")
-    parser.add_argument("--split-output-path", required=True, help="Path to Cosmos-Curate split output directory")
+    parser.add_argument(
+        "--profile",
+        choices=["fixture", "real"],
+        default=None,
+        help="Use built-in defaults for fixture or real Cosmos-Curate outputs",
+    )
+    parser.add_argument("--split-output-path", default=None, help="Path to Cosmos-Curate split output directory")
     parser.add_argument("--dedup-output-path", default=None, help="Path to Cosmos-Curate dedup output directory")
     parser.add_argument("--dedup-eps", type=float, default=0.01, help="Epsilon used for semantic dedup")
     parser.add_argument("--caption-field", default="cosmos_r2_caption", help="Preferred caption field in windows")
     parser.add_argument(
         "--label-mode",
-        choices=["source-video", "dedup-status"],
-        default="dedup-status",
+        choices=["source-video", "dedup-status", "scene-type"],
+        default="scene-type",
         help="How labels are assigned in HyperView",
     )
-    parser.add_argument("--dataset-name", default="cosmos_curate_submission", help="HyperView dataset name")
+    parser.add_argument("--dataset-name", default=None, help="HyperView dataset name")
     parser.add_argument(
         "--persist",
         action=argparse.BooleanOptionalAction,
-        default=True,
+        default=None,
         help="Persist dataset in LanceDB (--persist) or keep in-memory (--no-persist)",
     )
     parser.add_argument("--max-samples", type=int, default=0, help="Max clips to load (0 = all)")
@@ -674,9 +848,36 @@ def main() -> None:
         help="Use a generated placeholder image when preview webp is missing",
     )
     parser.add_argument("--port", type=int, default=6263, help="Port for HyperView")
+    parser.add_argument(
+        "--poincare",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Compute and keep a Poincaré/hyperbolic layout in addition to Euclidean",
+    )
     parser.add_argument("--no-browser", action="store_true", help="Do not auto-open browser")
     parser.add_argument("--reuse-server", action="store_true", help="Reuse compatible running HyperView server")
     args = parser.parse_args()
+
+    if args.profile == "fixture":
+        if not args.split_output_path:
+            args.split_output_path = "./artifacts/nuscenes_fixture/split_output"
+        if args.dataset_name is None:
+            args.dataset_name = "nuscenes_fixture_live"
+    elif args.profile == "real":
+        if not args.split_output_path:
+            args.split_output_path = "~/cosmos_curate_local_workspace/cookoff/split_output"
+        if not args.dedup_output_path:
+            args.dedup_output_path = "~/cosmos_curate_local_workspace/cookoff/dedup_output"
+        if args.dataset_name is None:
+            args.dataset_name = "cosmos_cookoff_submission"
+    else:
+        if not args.split_output_path:
+            parser.error("--split-output-path is required unless --profile is set")
+        if args.dataset_name is None:
+            args.dataset_name = "cosmos_curate_submission"
+
+    if args.persist is None:
+        args.persist = False if args.profile == "fixture" else True
 
     split_output_path = _normalize_path(args.split_output_path)
     dedup_output_path = _normalize_path(args.dedup_output_path) if args.dedup_output_path else None
@@ -689,6 +890,7 @@ def main() -> None:
 
     print(f"Loading split output from: {split_output_path}")
     print(f"Embedding algorithm: {embedding_algorithm}")
+    print(f"Poincaré layout enabled: {args.poincare}")
 
     dedup_keep_map: dict[str, bool] = {}
     dedup_score_map: dict[str, float] = {}
@@ -765,14 +967,28 @@ def main() -> None:
     dataset._storage.add_embeddings(space_key=space_key, ids=ids, vectors=vectors)
     print(f"Imported {len(ids)} embeddings (dim={vectors.shape[1]}) into space '{space_key}'")
 
+    if not args.poincare:
+        removed = _purge_layouts_by_geometry(dataset, space_key=space_key, geometry="poincare")
+        if removed > 0:
+            print(f"Removed {removed} persisted Poincaré layout(s) for space '{space_key}'")
+
     if len(ids) >= 3:
         print("Computing Euclidean layout...")
         dataset.compute_visualization(space_key=space_key, geometry="euclidean")
-        print("Computing Poincaré layout...")
-        dataset.compute_visualization(space_key=space_key, geometry="poincare")
+        if args.poincare:
+            print("Computing Poincaré layout...")
+            dataset.compute_visualization(space_key=space_key, geometry="poincare")
     else:
-        print("Too few samples for UMAP; creating manual Euclidean/Poincaré layouts...")
-        _create_small_layouts(dataset, space_key=space_key, ids=ids)
+        if args.poincare:
+            print("Too few samples for UMAP; creating manual Euclidean/Poincaré layouts...")
+        else:
+            print("Too few samples for UMAP; creating manual Euclidean layout...")
+        _create_small_layouts(
+            dataset,
+            space_key=space_key,
+            ids=ids,
+            include_poincare=args.poincare,
+        )
 
     if dedup_metrics is not None:
         print(
