@@ -1,0 +1,34 @@
+{
+  "span_uuid": "1adea987-24aa-409a-a020-aadde99926bc",
+  "clip_uuid": "1adea987-24aa-409a-a020-aadde99926bc",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_019.mp4",
+  "clip_location": "clips/1adea987-24aa-409a-a020-aadde99926bc.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a scene on a city street during what appears to be daytime, under clear skies with ample sunlight. The road is a two-lane street, divided by a double yellow line indicating no passing. On the left side of the road, there is a row of parked cars along the curb, and beyond them, a multi-story building with a modern design featuring large windows and a light-colored facade. This building seems to house commercial or office spaces.\n\nOn the right side of the road, there is another set of parked cars along the curb, followed by a sidewalk where a pedestrian crossing sign is visible. Further down the street, a larger building with a distinctive architectural style stands out; it has a curved roof and a logo prominently displayed on its front, suggesting it might be a hotel or a similar establishment.\n\nThe road itself is relatively empty, with only a few vehicles moving in both directions. The traffic flow appears calm and orderly. There are no pedestrians visible on the sidewalks at this moment, but the presence of the pedestrian crossing sign indicates that the area is designed for foot traffic as well.\n\nThe overall atmosphere of the video suggests a quiet urban environment, possibly in a business district or near a commercial area. The clear weather and the absence of heavy traffic contribute to a serene and orderly setting.\n</think>\n\n<answer>\nThe video depicts a calm urban street scene under clear daylight conditions. A two-lane road, marked by a double yellow center line, stretches into the distance. On the left side, a modern multi-story building with large windows and a light-colored facade is visible, with several parked cars lining the curb in front of it. The right side features another row of parked cars along the curb, followed by a sidewalk with a pedestrian crossing sign. Further down the street, a distinctive building with a curved roof and a prominent logo stands out, likely a hotel or commercial establishment. Traffic is light, with only a few vehicles moving in both directions, and no pedestrians are present on the sidewalks. The overall atmosphere is orderly and peaceful, typical of a quiet business or commercial district.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a scene on a city street during what appears to be daytime, under clear skies with ample sunlight. The road is a two-lane street, divided by a double yellow line indicating no passing. On the left side of the road, there is a row of parked cars along the curb, and beyond them, a multi-story building with a modern design featuring large windows and a light-colored facade. This building seems to house commercial or office spaces.\n\nOn the right side of the road, there is another set of parked cars along the curb, followed by a sidewalk where a pedestrian crossing sign is visible. Further down the street, a larger building with a distinctive architectural style stands out; it has a curved roof and a logo prominently displayed on its front, suggesting it might be a hotel or a similar establishment.\n\nThe road itself is relatively empty, with only a few vehicles moving in both directions. The traffic flow appears calm and orderly. There are no pedestrians visible on the sidewalks at this moment, but the presence of the pedestrian crossing sign indicates that the area is designed for foot traffic as well.\n\nThe overall atmosphere of the video suggests a quiet urban environment, possibly in a business district or near a commercial area. The clear weather and the absence of heavy traffic contribute to a serene and orderly setting.\n</think>\n\n<answer>\nThe video depicts a calm urban street scene under clear daylight conditions. A two-lane road, marked by a double yellow center line, stretches into the distance. On the left side, a modern multi-story building with large windows and a light-colored facade is visible, with several parked cars lining the curb in front of it. The right side features another row of parked cars along the curb, followed by a sidewalk with a pedestrian crossing sign. Further down the street, a distinctive building with a curved roof and a prominent logo stands out, likely a hotel or commercial establishment. Traffic is light, with only a few vehicles moving in both directions, and no pedestrians are present on the sidewalks. The overall atmosphere is orderly and peaceful, typical of a quiet business or commercial district.\n</answer>"
+  }
+}

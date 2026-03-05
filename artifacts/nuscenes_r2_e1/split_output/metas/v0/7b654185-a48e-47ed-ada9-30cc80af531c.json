@@ -1,0 +1,34 @@
+{
+  "span_uuid": "7b654185-a48e-47ed-ada9-30cc80af531c",
+  "clip_uuid": "7b654185-a48e-47ed-ada9-30cc80af531c",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_018.mp4",
+  "clip_location": "clips/7b654185-a48e-47ed-ada9-30cc80af531c.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a straight road view from the perspective of a vehicle driving down a city street. The road is divided into two lanes, with solid yellow lines marking the center divider. On the left side of the road, there are several parked cars along the curb, and beyond them, a large building with multiple windows and a modern design stands prominently. The right side of the road features a sidewalk bordered by a grassy area, with a few trees scattered around. Further down the street, another building with a similar architectural style can be seen.\n\nThe sky above is clear and blue, indicating a sunny day with no visible clouds. The road appears to be relatively empty, with only a few vehicles moving in both directions. As the vehicle continues to drive forward, it approaches an intersection where a traffic light is visible. The traffic light is currently off, suggesting that the vehicle has the right of way to proceed. There are no pedestrians or cyclists in sight, and the overall atmosphere of the scene is calm and orderly. The road markings and signs are clearly visible, providing guidance for drivers navigating the area.\n</think>\n\n<answer>\nThe video depicts a smooth drive down a straight urban road under clear, sunny skies. The road is divided by a solid yellow line, with vehicles parked along the left curb and a sidewalk bordered by greenery on the right. A modern building with large windows dominates the left side, while another similar structure appears further ahead. Traffic is minimal, with only a few cars moving in both directions. As the vehicle progresses, it approaches an intersection with a traffic light that is currently inactive, allowing unobstructed passage. The scene is orderly, with no pedestrians or cyclists present, and the road markings and signage are clearly visible, guiding the driver through the quiet cityscape.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a straight road view from the perspective of a vehicle driving down a city street. The road is divided into two lanes, with solid yellow lines marking the center divider. On the left side of the road, there are several parked cars along the curb, and beyond them, a large building with multiple windows and a modern design stands prominently. The right side of the road features a sidewalk bordered by a grassy area, with a few trees scattered around. Further down the street, another building with a similar architectural style can be seen.\n\nThe sky above is clear and blue, indicating a sunny day with no visible clouds. The road appears to be relatively empty, with only a few vehicles moving in both directions. As the vehicle continues to drive forward, it approaches an intersection where a traffic light is visible. The traffic light is currently off, suggesting that the vehicle has the right of way to proceed. There are no pedestrians or cyclists in sight, and the overall atmosphere of the scene is calm and orderly. The road markings and signs are clearly visible, providing guidance for drivers navigating the area.\n</think>\n\n<answer>\nThe video depicts a smooth drive down a straight urban road under clear, sunny skies. The road is divided by a solid yellow line, with vehicles parked along the left curb and a sidewalk bordered by greenery on the right. A modern building with large windows dominates the left side, while another similar structure appears further ahead. Traffic is minimal, with only a few cars moving in both directions. As the vehicle progresses, it approaches an intersection with a traffic light that is currently inactive, allowing unobstructed passage. The scene is orderly, with no pedestrians or cyclists present, and the road markings and signage are clearly visible, guiding the driver through the quiet cityscape.\n</answer>"
+  }
+}

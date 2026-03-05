@@ -1,0 +1,34 @@
+{
+  "span_uuid": "0dc336e4-a4b5-4198-8422-168e680808c0",
+  "clip_uuid": "0dc336e4-a4b5-4198-8422-168e680808c0",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_036.mp4",
+  "clip_location": "clips/0dc336e4-a4b5-4198-8422-168e680808c0.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's break this down. The video captures a bustling urban intersection under clear skies, with a mix of modern architecture and ongoing construction visible in the background. The scene is set during daylight hours, with sunlight casting distinct shadows on the road and surrounding structures. A traffic light hangs prominently over the intersection, displaying red signals for vehicles attempting to cross.\n\nIn the foreground, a pedestrian crossing is marked by white stripes on the asphalt, indicating a designated area for foot traffic. To the right of the frame, a signpost lists various restrictions and regulations, including \"NO TURN ON RED,\" which suggests that turning vehicles must wait for a green light before proceeding.\n\nA variety of vehicles are present in the scene. On the left side of the intersection, a silver sedan is seen driving through the crosswalk, likely having been given the right of way by the traffic signal. Behind it, a white van follows closely, also navigating the intersection. Further back, additional cars can be observed waiting at the traffic light, forming a line as they prepare to move when the signal changes.\n\nOn the far right, a construction vehicle is parked near the curb, possibly part of the ongoing development work visible in the distance. The presence of this vehicle adds to the dynamic nature of the scene, highlighting the interplay between urban activity and infrastructure projects.\n\nOverall, the video portrays a typical moment in a busy city environment, where traffic flow, pedestrian safety, and construction activities coexist within a structured urban landscape.\n</think>\n\n<answer>\nThe video depicts a busy urban intersection under clear skies, featuring a mix of modern buildings and ongoing construction in the background. A traffic light displays red signals, halting vehicles from crossing. A silver sedan is seen driving through the crosswalk, followed by a white van. Other cars wait in line at the red light. A pedestrian crossing is marked with white stripes, and a signpost to the right lists traffic rules like \"NO TURN ON RED.\" A construction vehicle is parked near the curb, emphasizing the blend of daily traffic and development work in the scene.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's break this down. The video captures a bustling urban intersection under clear skies, with a mix of modern architecture and ongoing construction visible in the background. The scene is set during daylight hours, with sunlight casting distinct shadows on the road and surrounding structures. A traffic light hangs prominently over the intersection, displaying red signals for vehicles attempting to cross.\n\nIn the foreground, a pedestrian crossing is marked by white stripes on the asphalt, indicating a designated area for foot traffic. To the right of the frame, a signpost lists various restrictions and regulations, including \"NO TURN ON RED,\" which suggests that turning vehicles must wait for a green light before proceeding.\n\nA variety of vehicles are present in the scene. On the left side of the intersection, a silver sedan is seen driving through the crosswalk, likely having been given the right of way by the traffic signal. Behind it, a white van follows closely, also navigating the intersection. Further back, additional cars can be observed waiting at the traffic light, forming a line as they prepare to move when the signal changes.\n\nOn the far right, a construction vehicle is parked near the curb, possibly part of the ongoing development work visible in the distance. The presence of this vehicle adds to the dynamic nature of the scene, highlighting the interplay between urban activity and infrastructure projects.\n\nOverall, the video portrays a typical moment in a busy city environment, where traffic flow, pedestrian safety, and construction activities coexist within a structured urban landscape.\n</think>\n\n<answer>\nThe video depicts a busy urban intersection under clear skies, featuring a mix of modern buildings and ongoing construction in the background. A traffic light displays red signals, halting vehicles from crossing. A silver sedan is seen driving through the crosswalk, followed by a white van. Other cars wait in line at the red light. A pedestrian crossing is marked with white stripes, and a signpost to the right lists traffic rules like \"NO TURN ON RED.\" A construction vehicle is parked near the curb, emphasizing the blend of daily traffic and development work in the scene.\n</answer>"
+  }
+}

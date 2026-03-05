@@ -1,0 +1,34 @@
+{
+  "span_uuid": "cbfa7dd7-0a26-414f-b61a-66c39ccf20dc",
+  "clip_uuid": "cbfa7dd7-0a26-414f-b61a-66c39ccf20dc",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_038.mp4",
+  "clip_location": "clips/cbfa7dd7-0a26-414f-b61a-66c39ccf20dc.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's break down this driving scenario. The driver is at a red light in the left lane of a two-lane road. They're keeping a safe distance from the car on their right. There's a pedestrian crossing the street in front of them, so they need to stay alert for any sudden movements.\n\nLooking at the traffic signals, there are red lights with left turn arrows. Since the light is red, they can't proceed yet. But they should prepare to stop completely if they haven't already. The sign says no right turns on red, which might be relevant if other drivers are considering that maneuver.\n\nThe crosswalk in front has pedestrians, so even after the light changes, they need to make sure everyone has cleared before moving. The city street setting means there could be more pedestrians and traffic, so extra caution is needed. They should check mirrors and blind spots before starting to move again once the light turns green. Also, watching for any cars that might run the red light or pedestrians stepping into the crosswalk unexpectedly.\n</think>\n\n<answer>\nI am stopped at a red light in the left lane of a two-lane road, maintaining a safe distance from the vehicle to my right. I remain highly alert as a pedestrian crosses the street in front of me, ensuring I do not proceed until the pedestrian has safely cleared the crosswalk. The red traffic light with a left-turn arrow indicates that I must wait before turning left, and I prepare to come to a complete stop if necessary. I observe the \"NO RIGHT TURN ON RED\" sign, reinforcing awareness of potential right-turning vehicles from adjacent lanes. I stay vigilant for any sudden movements from pedestrians or other drivers while waiting for the light to change.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's break down this driving scenario. The driver is at a red light in the left lane of a two-lane road. They're keeping a safe distance from the car on their right. There's a pedestrian crossing the street in front of them, so they need to stay alert for any sudden movements.\n\nLooking at the traffic signals, there are red lights with left turn arrows. Since the light is red, they can't proceed yet. But they should prepare to stop completely if they haven't already. The sign says no right turns on red, which might be relevant if other drivers are considering that maneuver.\n\nThe crosswalk in front has pedestrians, so even after the light changes, they need to make sure everyone has cleared before moving. The city street setting means there could be more pedestrians and traffic, so extra caution is needed. They should check mirrors and blind spots before starting to move again once the light turns green. Also, watching for any cars that might run the red light or pedestrians stepping into the crosswalk unexpectedly.\n</think>\n\n<answer>\nI am stopped at a red light in the left lane of a two-lane road, maintaining a safe distance from the vehicle to my right. I remain highly alert as a pedestrian crosses the street in front of me, ensuring I do not proceed until the pedestrian has safely cleared the crosswalk. The red traffic light with a left-turn arrow indicates that I must wait before turning left, and I prepare to come to a complete stop if necessary. I observe the \"NO RIGHT TURN ON RED\" sign, reinforcing awareness of potential right-turning vehicles from adjacent lanes. I stay vigilant for any sudden movements from pedestrians or other drivers while waiting for the light to change.\n</answer>"
+  }
+}

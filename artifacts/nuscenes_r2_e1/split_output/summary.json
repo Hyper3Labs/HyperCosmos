@@ -1,0 +1,18 @@
+{
+  "total_videos_processed": 40,
+  "total_clips_generated": 40,
+  "pipeline_duration_seconds": null,
+  "models_used": [
+    "cosmos_r2",
+    "cosmos_embed1_448p"
+  ],
+  "embedding_algorithm": "cosmos-embed1-448p",
+  "embedding_dim": 768,
+  "total_num_clips_passed": 40,
+  "total_num_clips_with_caption": 40,
+  "total_num_clips_with_embeddings": 40,
+  "num_input_videos": 40,
+  "num_processed_videos": 40,
+  "reason2_model": "nvidia/Cosmos-Reason2-8B",
+  "embed_model": "nvidia/Cosmos-Embed1-448p"
+}

@@ -1,0 +1,34 @@
+{
+  "span_uuid": "4b615727-63db-408f-8c2e-80a845f9872e",
+  "clip_uuid": "4b615727-63db-408f-8c2e-80a845f9872e",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_040.mp4",
+  "clip_location": "clips/4b615727-63db-408f-8c2e-80a845f9872e.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a bustling urban intersection under clear skies, with a mix of modern architecture and ongoing construction visible in the background. The scene is set during daytime, as indicated by the bright sunlight casting sharp shadows on the road and sidewalks. \n\nIn the foreground, several pedestrians are crossing the street at a designated crosswalk. They appear to be walking briskly, suggesting they might be in a hurry or simply accustomed to the pace of city life. Among them, one individual is pushing a stroller, indicating the presence of a child. The pedestrians are dressed casually, appropriate for warm weather.\n\nThe traffic lights at the intersection are red, signaling vehicles to stop. A few cars can be seen waiting at the red light, their drivers likely observing the pedestrians as they cross. The vehicles vary in size and type, including sedans and SUVs, reflecting the diversity of traffic common in urban areas.\n\nOn the right side of the frame, there is a traffic sign indicating \"NO TURN ON RED,\" which further emphasizes the rules being followed by the drivers. The sign is clearly visible and legible, ensuring that drivers are aware of the restrictions.\n\nIn the background, the skyline features a mix of completed buildings and construction sites, with cranes and scaffolding indicating ongoing development. This suggests that the city is actively growing and evolving. The overall atmosphere of the video conveys a sense of activity and movement typical of a busy urban environment.\n\nThe road surface appears clean and well-maintained, with clear lane markings guiding both pedestrians and drivers. The sidewalks are also visible, providing safe passage for pedestrians. The combination of these elements creates a dynamic and realistic portrayal of city life, capturing the interplay between people, vehicles, and infrastructure.\n</think>\n\n<answer>\nThe video depicts a busy urban intersection under clear daylight conditions, featuring a mix of pedestrian activity and traffic. Pedestrians, including a person pushing a stroller, are crossing the street at a designated crosswalk while adhering to a red traffic light. Vehicles, including sedans and SUVs, are stopped at the red light, with one car turning left into the intersection. A \"NO TURN ON RED\" sign is prominently displayed on the right side of the frame, reinforcing traffic rules. The background showcases a cityscape with modern buildings, ongoing construction (evidenced by cranes and scaffolding), and a mix of completed structures. The scene reflects a typical bustling urban environment with clear weather, well-maintained roads, and active pedestrian and vehicular"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a bustling urban intersection under clear skies, with a mix of modern architecture and ongoing construction visible in the background. The scene is set during daytime, as indicated by the bright sunlight casting sharp shadows on the road and sidewalks. \n\nIn the foreground, several pedestrians are crossing the street at a designated crosswalk. They appear to be walking briskly, suggesting they might be in a hurry or simply accustomed to the pace of city life. Among them, one individual is pushing a stroller, indicating the presence of a child. The pedestrians are dressed casually, appropriate for warm weather.\n\nThe traffic lights at the intersection are red, signaling vehicles to stop. A few cars can be seen waiting at the red light, their drivers likely observing the pedestrians as they cross. The vehicles vary in size and type, including sedans and SUVs, reflecting the diversity of traffic common in urban areas.\n\nOn the right side of the frame, there is a traffic sign indicating \"NO TURN ON RED,\" which further emphasizes the rules being followed by the drivers. The sign is clearly visible and legible, ensuring that drivers are aware of the restrictions.\n\nIn the background, the skyline features a mix of completed buildings and construction sites, with cranes and scaffolding indicating ongoing development. This suggests that the city is actively growing and evolving. The overall atmosphere of the video conveys a sense of activity and movement typical of a busy urban environment.\n\nThe road surface appears clean and well-maintained, with clear lane markings guiding both pedestrians and drivers. The sidewalks are also visible, providing safe passage for pedestrians. The combination of these elements creates a dynamic and realistic portrayal of city life, capturing the interplay between people, vehicles, and infrastructure.\n</think>\n\n<answer>\nThe video depicts a busy urban intersection under clear daylight conditions, featuring a mix of pedestrian activity and traffic. Pedestrians, including a person pushing a stroller, are crossing the street at a designated crosswalk while adhering to a red traffic light. Vehicles, including sedans and SUVs, are stopped at the red light, with one car turning left into the intersection. A \"NO TURN ON RED\" sign is prominently displayed on the right side of the frame, reinforcing traffic rules. The background showcases a cityscape with modern buildings, ongoing construction (evidenced by cranes and scaffolding), and a mix of completed structures. The scene reflects a typical bustling urban environment with clear weather, well-maintained roads, and active pedestrian and vehicular"
+  }
+}

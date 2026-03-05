@@ -1,0 +1,34 @@
+{
+  "span_uuid": "58b09490-e914-4ac2-b0e8-59c632ef09c1",
+  "clip_uuid": "58b09490-e914-4ac2-b0e8-59c632ef09c1",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_024.mp4",
+  "clip_location": "clips/58b09490-e914-4ac2-b0e8-59c632ef09c1.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a scene from a vehicle's perspective as it drives down a city street. The road is wide and divided by a yellow dashed line, indicating it is a two-way street. On the left side of the road, there are several buildings with large windows, some of which appear to be commercial establishments. A few pedestrians can be seen walking along the sidewalk near these buildings.\n\nAs the vehicle continues moving forward, it approaches an intersection where a pedestrian crossing is visible. The crossing has white stripes painted on the road, and there are traffic lights at the intersection, although the colors of the lights are not clearly visible. On the right side of the road, there is a parking lot filled with various cars parked neatly in rows. \n\nIn the background, a tall building with a distinctive architectural design stands out. It has multiple floors and features a logo or emblem on its facade. The sky above is clear and blue, suggesting that the weather is sunny and pleasant. There are also some trees lining the streets, adding greenery to the urban environment. The overall atmosphere of the video is calm and orderly, with no signs of heavy traffic or congestion.\n</think>\n\n<answer>\nThe video depicts a smooth drive through a city street under clear, sunny skies. The road is a two-way street marked by a yellow dashed center line, with buildings on the left and a parking lot on the right. Pedestrians are seen walking on the left sidewalk near commercial buildings. As the vehicle approaches an intersection, a pedestrian crossing with white stripes is visible. Traffic appears light, with no congestion. In the background, a prominent multi-story building with a unique architectural design and a logo stands out. The scene is calm, with orderly parked cars in the lot and no significant traffic activity. The overall ambiance suggests a typical urban setting on a pleasant day.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a scene from a vehicle's perspective as it drives down a city street. The road is wide and divided by a yellow dashed line, indicating it is a two-way street. On the left side of the road, there are several buildings with large windows, some of which appear to be commercial establishments. A few pedestrians can be seen walking along the sidewalk near these buildings.\n\nAs the vehicle continues moving forward, it approaches an intersection where a pedestrian crossing is visible. The crossing has white stripes painted on the road, and there are traffic lights at the intersection, although the colors of the lights are not clearly visible. On the right side of the road, there is a parking lot filled with various cars parked neatly in rows. \n\nIn the background, a tall building with a distinctive architectural design stands out. It has multiple floors and features a logo or emblem on its facade. The sky above is clear and blue, suggesting that the weather is sunny and pleasant. There are also some trees lining the streets, adding greenery to the urban environment. The overall atmosphere of the video is calm and orderly, with no signs of heavy traffic or congestion.\n</think>\n\n<answer>\nThe video depicts a smooth drive through a city street under clear, sunny skies. The road is a two-way street marked by a yellow dashed center line, with buildings on the left and a parking lot on the right. Pedestrians are seen walking on the left sidewalk near commercial buildings. As the vehicle approaches an intersection, a pedestrian crossing with white stripes is visible. Traffic appears light, with no congestion. In the background, a prominent multi-story building with a unique architectural design and a logo stands out. The scene is calm, with orderly parked cars in the lot and no significant traffic activity. The overall ambiance suggests a typical urban setting on a pleasant day.\n</answer>"
+  }
+}

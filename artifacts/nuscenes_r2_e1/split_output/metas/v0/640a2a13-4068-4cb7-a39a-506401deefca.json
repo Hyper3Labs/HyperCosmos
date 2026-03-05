@@ -1,0 +1,34 @@
+{
+  "span_uuid": "640a2a13-4068-4cb7-a39a-506401deefca",
+  "clip_uuid": "640a2a13-4068-4cb7-a39a-506401deefca",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_023.mp4",
+  "clip_location": "clips/640a2a13-4068-4cb7-a39a-506401deefca.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a street scene in an urban area during what appears to be daytime under clear skies. The road is a two-lane street with a yellow center line indicating traffic flow direction. On the left side of the road, there is a row of commercial buildings with large glass windows and storefronts. Several cars are parked along this side of the street.\n\nOn the right side, there is a larger building with multiple stories, possibly an office or residential complex. A parking lot is visible adjacent to this building, filled with various vehicles. The sidewalk runs parallel to the street on both sides, with some pedestrians walking along it.\n\nIn the distance, a white bus can be seen approaching down the road. The bus is moving towards the camera, suggesting it is heading towards the viewer's location. The bus has a destination sign on its front, though the text is not clearly readable. The road markings include a pedestrian crossing near the center of the frame, marked by white lines and a crosswalk symbol.\n\nThe overall atmosphere is calm and orderly, with no signs of congestion or heavy traffic. The weather is sunny, casting shadows on the road and sidewalks, which indicates that the sun is relatively high in the sky. The trees lining the street provide some shade, adding to the pleasant urban environment.\n</think>\n\n<answer>\nThe video depicts a quiet urban street scene with clear weather and minimal traffic. A two-lane road stretches into the distance, flanked by commercial buildings on the left and a larger multi-story structure on the right. Cars are parked along the left side, while a bus approaches from the distance, heading toward the viewer. Pedestrians walk along the sidewalks, and a crosswalk is visible in the center of the frame. The scene is calm, with no congestion, and the sunny conditions cast distinct shadows on the road and buildings. The bus's destination sign is faintly visible but unreadable. The overall impression is one of orderly, everyday urban activity.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a street scene in an urban area during what appears to be daytime under clear skies. The road is a two-lane street with a yellow center line indicating traffic flow direction. On the left side of the road, there is a row of commercial buildings with large glass windows and storefronts. Several cars are parked along this side of the street.\n\nOn the right side, there is a larger building with multiple stories, possibly an office or residential complex. A parking lot is visible adjacent to this building, filled with various vehicles. The sidewalk runs parallel to the street on both sides, with some pedestrians walking along it.\n\nIn the distance, a white bus can be seen approaching down the road. The bus is moving towards the camera, suggesting it is heading towards the viewer's location. The bus has a destination sign on its front, though the text is not clearly readable. The road markings include a pedestrian crossing near the center of the frame, marked by white lines and a crosswalk symbol.\n\nThe overall atmosphere is calm and orderly, with no signs of congestion or heavy traffic. The weather is sunny, casting shadows on the road and sidewalks, which indicates that the sun is relatively high in the sky. The trees lining the street provide some shade, adding to the pleasant urban environment.\n</think>\n\n<answer>\nThe video depicts a quiet urban street scene with clear weather and minimal traffic. A two-lane road stretches into the distance, flanked by commercial buildings on the left and a larger multi-story structure on the right. Cars are parked along the left side, while a bus approaches from the distance, heading toward the viewer. Pedestrians walk along the sidewalks, and a crosswalk is visible in the center of the frame. The scene is calm, with no congestion, and the sunny conditions cast distinct shadows on the road and buildings. The bus's destination sign is faintly visible but unreadable. The overall impression is one of orderly, everyday urban activity.\n</answer>"
+  }
+}

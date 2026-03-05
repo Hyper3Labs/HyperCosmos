@@ -1,0 +1,34 @@
+{
+  "span_uuid": "cc962e71-249a-4042-9d9b-b07a5c3bde23",
+  "clip_uuid": "cc962e71-249a-4042-9d9b-b07a5c3bde23",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_011.mp4",
+  "clip_location": "clips/cc962e71-249a-4042-9d9b-b07a5c3bde23.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's break down this driving scenario. The driver is on a two-lane road with parked cars on both sides, so visibility might be limited. They mention staying alert for sudden movements, which makes sense because parked cars can have people opening doors or pulling out unexpectedly.\n\nThere's a bike lane on the left with cyclists, so the driver needs to watch out for them, especially when moving forward or changing lanes. The presence of pedestrians on the sidewalks also means being cautious about people stepping into the street. The vehicle ahead is moving slowly, so maintaining a safe following distance is crucial to avoid rear-ending it if it stops suddenly.\n\nThe driver is keeping a safe distance and being prepared to react if needed. That's good practice in any traffic situation. The clear road ahead suggests no immediate obstacles, but the parked cars and other traffic elements require constant attention. Overall, the driver seems to be handling the situation cautiously, which is the right approach here.\n</think>\n\n<answer>\nI am driving cautiously on a two-lane road with parked vehicles on both sides, maintaining a safe distance from the car ahead while staying vigilant for sudden movements from pedestrians, cyclists, or other vehicles. I am prepared to adjust my speed or position if needed to ensure safety. The presence of cyclists in the bike lane and pedestrians on the sidewalks requires extra attention to avoid collisions.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's break down this driving scenario. The driver is on a two-lane road with parked cars on both sides, so visibility might be limited. They mention staying alert for sudden movements, which makes sense because parked cars can have people opening doors or pulling out unexpectedly.\n\nThere's a bike lane on the left with cyclists, so the driver needs to watch out for them, especially when moving forward or changing lanes. The presence of pedestrians on the sidewalks also means being cautious about people stepping into the street. The vehicle ahead is moving slowly, so maintaining a safe following distance is crucial to avoid rear-ending it if it stops suddenly.\n\nThe driver is keeping a safe distance and being prepared to react if needed. That's good practice in any traffic situation. The clear road ahead suggests no immediate obstacles, but the parked cars and other traffic elements require constant attention. Overall, the driver seems to be handling the situation cautiously, which is the right approach here.\n</think>\n\n<answer>\nI am driving cautiously on a two-lane road with parked vehicles on both sides, maintaining a safe distance from the car ahead while staying vigilant for sudden movements from pedestrians, cyclists, or other vehicles. I am prepared to adjust my speed or position if needed to ensure safety. The presence of cyclists in the bike lane and pedestrians on the sidewalks requires extra attention to avoid collisions.\n</answer>"
+  }
+}

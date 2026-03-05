@@ -1,0 +1,34 @@
+{
+  "span_uuid": "4630a121-fbad-4e21-be78-49250a71f7dc",
+  "clip_uuid": "4630a121-fbad-4e21-be78-49250a71f7dc",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_014.mp4",
+  "clip_location": "clips/4630a121-fbad-4e21-be78-49250a71f7dc.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a dynamic urban street scene from the perspective of a vehicle driving down a city road. The road is lined with parked cars on both sides, creating a corridor of vehicles that stretch into the distance. The buildings flanking the street are tall and appear to be made of brick, giving the area a classic, possibly historic feel. \n\nOn the left side of the street, there's a white van parked near a storefront, and further down, a cyclist can be seen riding along the sidewalk. The cyclist is moving at a steady pace, adding a sense of everyday activity to the scene. The sky above is partly cloudy, allowing some sunlight to filter through and illuminate the street.\n\nAs the vehicle continues to drive forward, it passes by other cars that are either parked or moving along the road. The traffic seems moderate, with no signs of congestion. The road markings are clearly visible, indicating lanes for different directions of traffic. In the background, the city skyline is visible, featuring several tall buildings that rise against the sky, suggesting that this street is located in a bustling metropolitan area.\n\nOverall, the video portrays a typical day in a city, with people going about their daily routines and vehicles navigating the streets. The combination of parked cars, moving traffic, and pedestrians creates a lively and authentic urban atmosphere.\n</think>\n\n<answer>\nThe video captures a dynamic urban street scene from the perspective of a vehicle driving down a city road. The road is lined with parked cars on both sides, creating a corridor of vehicles that stretch into the distance. The buildings flanking the street are tall and appear to be made of brick, giving the area a classic, possibly historic feel. \n\nOn the left side of the street, there's a white van parked near a storefront, and further down, a cyclist can be seen riding along the sidewalk. The cyclist is moving at a steady pace, adding a sense of everyday activity to the scene. The sky above is partly cloudy, allowing some sunlight to filter through and illuminate the street.\n\nAs the vehicle continues to drive forward, it passes by other cars that are either parked or moving along the road. The traffic seems moderate, with no signs of congestion. The road markings are clearly visible, indicating lanes for different directions of traffic. In the background, the city skyline is visible, featuring several tall buildings that rise against the sky, suggesting that this street is located in a bustling metropolitan area.\n\nOverall, the video portrays a typical day in a city, with people going about their"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a dynamic urban street scene from the perspective of a vehicle driving down a city road. The road is lined with parked cars on both sides, creating a corridor of vehicles that stretch into the distance. The buildings flanking the street are tall and appear to be made of brick, giving the area a classic, possibly historic feel. \n\nOn the left side of the street, there's a white van parked near a storefront, and further down, a cyclist can be seen riding along the sidewalk. The cyclist is moving at a steady pace, adding a sense of everyday activity to the scene. The sky above is partly cloudy, allowing some sunlight to filter through and illuminate the street.\n\nAs the vehicle continues to drive forward, it passes by other cars that are either parked or moving along the road. The traffic seems moderate, with no signs of congestion. The road markings are clearly visible, indicating lanes for different directions of traffic. In the background, the city skyline is visible, featuring several tall buildings that rise against the sky, suggesting that this street is located in a bustling metropolitan area.\n\nOverall, the video portrays a typical day in a city, with people going about their daily routines and vehicles navigating the streets. The combination of parked cars, moving traffic, and pedestrians creates a lively and authentic urban atmosphere.\n</think>\n\n<answer>\nThe video captures a dynamic urban street scene from the perspective of a vehicle driving down a city road. The road is lined with parked cars on both sides, creating a corridor of vehicles that stretch into the distance. The buildings flanking the street are tall and appear to be made of brick, giving the area a classic, possibly historic feel. \n\nOn the left side of the street, there's a white van parked near a storefront, and further down, a cyclist can be seen riding along the sidewalk. The cyclist is moving at a steady pace, adding a sense of everyday activity to the scene. The sky above is partly cloudy, allowing some sunlight to filter through and illuminate the street.\n\nAs the vehicle continues to drive forward, it passes by other cars that are either parked or moving along the road. The traffic seems moderate, with no signs of congestion. The road markings are clearly visible, indicating lanes for different directions of traffic. In the background, the city skyline is visible, featuring several tall buildings that rise against the sky, suggesting that this street is located in a bustling metropolitan area.\n\nOverall, the video portrays a typical day in a city, with people going about their"
+  }
+}

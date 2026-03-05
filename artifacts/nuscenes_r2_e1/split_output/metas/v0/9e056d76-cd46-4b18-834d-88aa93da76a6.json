@@ -1,0 +1,34 @@
+{
+  "span_uuid": "9e056d76-cd46-4b18-834d-88aa93da76a6",
+  "clip_uuid": "9e056d76-cd46-4b18-834d-88aa93da76a6",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_007.mp4",
+  "clip_location": "clips/9e056d76-cd46-4b18-834d-88aa93da76a6.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a street scene in an urban area with a mix of architectural styles. The road is lined with parked cars on both sides, and there are several buildings visible in the background. On the left side of the street, there is a row of older brick buildings with multiple windows, some of which appear to be residential apartments. On the right side, there is a larger brick building that seems to be a commercial or institutional structure.\n\nA black SUV is driving towards the camera from the left side of the frame. It appears to be making a turn onto the street where the camera is positioned. The SUV has a modern design and is moving at a moderate speed. In the background, other vehicles can be seen driving along the street, including a white car that is further down the road. There are also a few pedestrians visible on the sidewalks, going about their day.\n\nThe sky is overcast, suggesting that it might be a cloudy day. The lighting in the scene is natural, with no strong shadows indicating direct sunlight. The overall atmosphere of the video is calm and typical of a city street during the daytime. The presence of parked cars and the movement of the SUV suggest that this is a busy area, but not overly congested. The buildings and the street layout indicate that this could be a downtown or commercial district within a city.\n</think>\n\n<answer>\nThe video captures a street scene in an urban area with a mix of architectural styles. The road is lined with parked cars on both sides, and there are several buildings visible in the background. On the left side of the street, there is a row of older brick buildings with multiple windows, some of which appear to be residential apartments. On the right side, there is a larger brick building that seems to be a commercial or institutional structure.\n\nA black SUV is driving towards the camera from the left side of the frame. It appears to be making a turn onto the street where the camera is positioned. The SUV has a modern design and is moving at a moderate speed. In the background, other vehicles can be seen driving along the street, including a white car that is further down the road. There are also a few pedestrians visible on the sidewalks, going about their day.\n\nThe sky is overcast, suggesting that it might be a cloudy day. The lighting in the scene is natural, with no strong shadows indicating direct sunlight. The overall atmosphere of the video is calm and typical of a city street during the daytime. The presence of parked cars and"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a street scene in an urban area with a mix of architectural styles. The road is lined with parked cars on both sides, and there are several buildings visible in the background. On the left side of the street, there is a row of older brick buildings with multiple windows, some of which appear to be residential apartments. On the right side, there is a larger brick building that seems to be a commercial or institutional structure.\n\nA black SUV is driving towards the camera from the left side of the frame. It appears to be making a turn onto the street where the camera is positioned. The SUV has a modern design and is moving at a moderate speed. In the background, other vehicles can be seen driving along the street, including a white car that is further down the road. There are also a few pedestrians visible on the sidewalks, going about their day.\n\nThe sky is overcast, suggesting that it might be a cloudy day. The lighting in the scene is natural, with no strong shadows indicating direct sunlight. The overall atmosphere of the video is calm and typical of a city street during the daytime. The presence of parked cars and the movement of the SUV suggest that this is a busy area, but not overly congested. The buildings and the street layout indicate that this could be a downtown or commercial district within a city.\n</think>\n\n<answer>\nThe video captures a street scene in an urban area with a mix of architectural styles. The road is lined with parked cars on both sides, and there are several buildings visible in the background. On the left side of the street, there is a row of older brick buildings with multiple windows, some of which appear to be residential apartments. On the right side, there is a larger brick building that seems to be a commercial or institutional structure.\n\nA black SUV is driving towards the camera from the left side of the frame. It appears to be making a turn onto the street where the camera is positioned. The SUV has a modern design and is moving at a moderate speed. In the background, other vehicles can be seen driving along the street, including a white car that is further down the road. There are also a few pedestrians visible on the sidewalks, going about their day.\n\nThe sky is overcast, suggesting that it might be a cloudy day. The lighting in the scene is natural, with no strong shadows indicating direct sunlight. The overall atmosphere of the video is calm and typical of a city street during the daytime. The presence of parked cars and"
+  }
+}

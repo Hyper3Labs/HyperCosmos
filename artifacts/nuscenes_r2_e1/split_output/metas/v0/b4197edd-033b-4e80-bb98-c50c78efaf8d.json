@@ -1,0 +1,34 @@
+{
+  "span_uuid": "b4197edd-033b-4e80-bb98-c50c78efaf8d",
+  "clip_uuid": "b4197edd-033b-4e80-bb98-c50c78efaf8d",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_004.mp4",
+  "clip_location": "clips/b4197edd-033b-4e80-bb98-c50c78efaf8d.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a bustling urban street scene on a clear day with scattered clouds overhead. The road is a two-lane street, marked by yellow dividing lines that separate the lanes for opposing traffic. On the left side of the road, there is a row of multi-story brick buildings, some with large windows and others with smaller ones, suggesting a mix of residential and commercial use. The architecture appears to be from an older era, giving the area a historic feel.\n\nOn the right side of the street, there is a bus lane indicated by white markings on the pavement. A few buses can be seen parked along this lane, waiting for passengers or scheduled departures. The sidewalk adjacent to the bus lane is lined with trees, providing shade and greenery to the urban environment. Pedestrians are visible walking along the sidewalks, some heading towards the crosswalks while others stroll leisurely.\n\nVehicles are actively moving through the intersection. Cars of various makes and models are seen driving in both directions, adhering to the traffic signals. The traffic lights above the intersection are currently green, allowing vehicles to proceed smoothly. In the distance, more buildings rise up, including a tall skyscraper that stands out against the skyline, indicating that this street is located in a city center or downtown area.\n\nThe overall atmosphere of the video suggests a typical day in a busy city, with people going about their daily routines and vehicles navigating the streets efficiently. The presence of both historic and modern architecture adds character to the scene, highlighting the blend of old and new elements in urban development.\n</think>\n\n<answer>\nThe video depicts a bustling urban street scene on a clear day with scattered clouds. The road is a two-lane street divided by yellow lines, with vehicles moving in both directions. On the left, multi-story brick buildings with a mix of large and small windows line the street, suggesting a blend of residential and commercial use. The right side features a bus lane with parked buses and a sidewalk lined with trees, where pedestrians walk. Traffic lights are green, allowing smooth vehicle movement, while pedestrians use crosswalks. In the distance, a tall skyscraper rises, indicating a downtown setting. The scene captures the dynamic interplay of historic architecture, modern infrastructure, and daily urban activity.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a bustling urban street scene on a clear day with scattered clouds overhead. The road is a two-lane street, marked by yellow dividing lines that separate the lanes for opposing traffic. On the left side of the road, there is a row of multi-story brick buildings, some with large windows and others with smaller ones, suggesting a mix of residential and commercial use. The architecture appears to be from an older era, giving the area a historic feel.\n\nOn the right side of the street, there is a bus lane indicated by white markings on the pavement. A few buses can be seen parked along this lane, waiting for passengers or scheduled departures. The sidewalk adjacent to the bus lane is lined with trees, providing shade and greenery to the urban environment. Pedestrians are visible walking along the sidewalks, some heading towards the crosswalks while others stroll leisurely.\n\nVehicles are actively moving through the intersection. Cars of various makes and models are seen driving in both directions, adhering to the traffic signals. The traffic lights above the intersection are currently green, allowing vehicles to proceed smoothly. In the distance, more buildings rise up, including a tall skyscraper that stands out against the skyline, indicating that this street is located in a city center or downtown area.\n\nThe overall atmosphere of the video suggests a typical day in a busy city, with people going about their daily routines and vehicles navigating the streets efficiently. The presence of both historic and modern architecture adds character to the scene, highlighting the blend of old and new elements in urban development.\n</think>\n\n<answer>\nThe video depicts a bustling urban street scene on a clear day with scattered clouds. The road is a two-lane street divided by yellow lines, with vehicles moving in both directions. On the left, multi-story brick buildings with a mix of large and small windows line the street, suggesting a blend of residential and commercial use. The right side features a bus lane with parked buses and a sidewalk lined with trees, where pedestrians walk. Traffic lights are green, allowing smooth vehicle movement, while pedestrians use crosswalks. In the distance, a tall skyscraper rises, indicating a downtown setting. The scene captures the dynamic interplay of historic architecture, modern infrastructure, and daily urban activity.\n</answer>"
+  }
+}

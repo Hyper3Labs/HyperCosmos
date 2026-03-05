@@ -1,0 +1,34 @@
+{
+  "span_uuid": "51e0a536-f9df-4286-8924-fef3ec874821",
+  "clip_uuid": "51e0a536-f9df-4286-8924-fef3ec874821",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_037.mp4",
+  "clip_location": "clips/51e0a536-f9df-4286-8924-fef3ec874821.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a bustling urban intersection during what appears to be daytime, under clear skies with ample sunlight illuminating the scene. The traffic lights are visible on the right side of the frame, showing red signals for vehicles traveling straight ahead, indicating that they must stop. However, some cars are seen moving through the intersection, possibly turning left or right where the light might have been green.\n\nIn the foreground, there is a pedestrian crossing marked by white stripes on the road surface, suggesting a designated area for pedestrians to cross safely. A \"NO PARKING ON RED\" sign is also visible near the traffic lights, emphasizing traffic rules at this location.\n\nOn the left side of the frame, a large white bus is prominently featured as it moves through the intersection. The bus has a destination sign on its front, though the text is not clearly legible. Behind the bus, other vehicles can be seen, including cars and possibly more buses, all navigating the busy intersection.\n\nThe background reveals a cityscape with various buildings, some under construction, as indicated by the presence of cranes. The architecture includes modern high-rise structures alongside lower commercial buildings, contributing to the urban setting. The overall atmosphere suggests a typical day in a busy metropolitan area with active traffic flow and ongoing development.\n</think>\n\n<answer>\nThe video depicts a busy urban intersection under clear daylight conditions. Traffic lights are red for straight-moving vehicles, yet some cars continue to move, likely turning left or right. A white bus dominates the foreground, moving through the intersection, with other vehicles visible behind it. Pedestrian markings and a \"NO PARKING ON RED\" sign are present, indicating regulated traffic and pedestrian zones. In the background, a mix of modern high-rises and construction cranes suggests ongoing development within a bustling city environment. The scene conveys typical urban activity with active traffic flow and architectural diversity.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a bustling urban intersection during what appears to be daytime, under clear skies with ample sunlight illuminating the scene. The traffic lights are visible on the right side of the frame, showing red signals for vehicles traveling straight ahead, indicating that they must stop. However, some cars are seen moving through the intersection, possibly turning left or right where the light might have been green.\n\nIn the foreground, there is a pedestrian crossing marked by white stripes on the road surface, suggesting a designated area for pedestrians to cross safely. A \"NO PARKING ON RED\" sign is also visible near the traffic lights, emphasizing traffic rules at this location.\n\nOn the left side of the frame, a large white bus is prominently featured as it moves through the intersection. The bus has a destination sign on its front, though the text is not clearly legible. Behind the bus, other vehicles can be seen, including cars and possibly more buses, all navigating the busy intersection.\n\nThe background reveals a cityscape with various buildings, some under construction, as indicated by the presence of cranes. The architecture includes modern high-rise structures alongside lower commercial buildings, contributing to the urban setting. The overall atmosphere suggests a typical day in a busy metropolitan area with active traffic flow and ongoing development.\n</think>\n\n<answer>\nThe video depicts a busy urban intersection under clear daylight conditions. Traffic lights are red for straight-moving vehicles, yet some cars continue to move, likely turning left or right. A white bus dominates the foreground, moving through the intersection, with other vehicles visible behind it. Pedestrian markings and a \"NO PARKING ON RED\" sign are present, indicating regulated traffic and pedestrian zones. In the background, a mix of modern high-rises and construction cranes suggests ongoing development within a bustling city environment. The scene conveys typical urban activity with active traffic flow and architectural diversity.\n</answer>"
+  }
+}

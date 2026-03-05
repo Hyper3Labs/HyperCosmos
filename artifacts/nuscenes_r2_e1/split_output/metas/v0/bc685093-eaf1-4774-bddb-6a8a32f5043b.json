@@ -1,0 +1,34 @@
+{
+  "span_uuid": "bc685093-eaf1-4774-bddb-6a8a32f5043b",
+  "clip_uuid": "bc685093-eaf1-4774-bddb-6a8a32f5043b",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_006.mp4",
+  "clip_location": "clips/bc685093-eaf1-4774-bddb-6a8a32f5043b.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a bustling urban street scene, likely taken from the perspective of a vehicle driving down a two-lane road. The road is flanked by multi-story brick buildings on both sides, which appear to be commercial or residential structures with numerous windows. The architecture suggests an older cityscape, possibly in a European or North American city.\n\nOn the left side of the street, there are several parked cars along the curb, and a few pedestrians can be seen walking along the sidewalk. The right side of the street also has parked cars, and there is a bus lane marked with white lines near the curb. A silver sedan is driving in the opposite direction, occupying the right lane. \n\nIn the distance, the street converges towards a set of tall skyscrapers that dominate the skyline, indicating that this area might be transitioning into a more modern part of the city. The sky is overcast, suggesting cloudy weather conditions, but there is no rain visible. The overall atmosphere is one of moderate activity, with vehicles and pedestrians coexisting in a typical urban environment. The presence of traffic lights and road signs further emphasizes the structured nature of the city's infrastructure.\n</think>\n\n<answer>\nThe video showcases a dynamic urban street scene with moderate traffic and pedestrian activity. A silver sedan is driving in the opposite direction on the right lane, while parked cars line both sides of the street. Pedestrians walk along the sidewalks, and a bus lane is visible on the right. The road leads toward a skyline dominated by tall skyscrapers in the distance, contrasting with the older brick buildings flanking the street. The overcast sky suggests cloudy weather, and the scene reflects a typical day in a bustling city with organized infrastructure, including traffic lights and road markings.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a bustling urban street scene, likely taken from the perspective of a vehicle driving down a two-lane road. The road is flanked by multi-story brick buildings on both sides, which appear to be commercial or residential structures with numerous windows. The architecture suggests an older cityscape, possibly in a European or North American city.\n\nOn the left side of the street, there are several parked cars along the curb, and a few pedestrians can be seen walking along the sidewalk. The right side of the street also has parked cars, and there is a bus lane marked with white lines near the curb. A silver sedan is driving in the opposite direction, occupying the right lane. \n\nIn the distance, the street converges towards a set of tall skyscrapers that dominate the skyline, indicating that this area might be transitioning into a more modern part of the city. The sky is overcast, suggesting cloudy weather conditions, but there is no rain visible. The overall atmosphere is one of moderate activity, with vehicles and pedestrians coexisting in a typical urban environment. The presence of traffic lights and road signs further emphasizes the structured nature of the city's infrastructure.\n</think>\n\n<answer>\nThe video showcases a dynamic urban street scene with moderate traffic and pedestrian activity. A silver sedan is driving in the opposite direction on the right lane, while parked cars line both sides of the street. Pedestrians walk along the sidewalks, and a bus lane is visible on the right. The road leads toward a skyline dominated by tall skyscrapers in the distance, contrasting with the older brick buildings flanking the street. The overcast sky suggests cloudy weather, and the scene reflects a typical day in a bustling city with organized infrastructure, including traffic lights and road markings.\n</answer>"
+  }
+}

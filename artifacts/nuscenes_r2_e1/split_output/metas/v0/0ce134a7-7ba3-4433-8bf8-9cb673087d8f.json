@@ -1,0 +1,34 @@
+{
+  "span_uuid": "0ce134a7-7ba3-4433-8bf8-9cb673087d8f",
+  "clip_uuid": "0ce134a7-7ba3-4433-8bf8-9cb673087d8f",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_025.mp4",
+  "clip_location": "clips/0ce134a7-7ba3-4433-8bf8-9cb673087d8f.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a scene on a city street during what appears to be daytime, given the bright lighting and clear visibility. The road is divided into multiple lanes with white dashed lines marking the boundaries. On the left side of the frame, there is a building with large windows and a sign that reads \"CORPUS CHRISTI,\" suggesting this might be in Corpus Christi, Texas. The building has a modern design with a light-colored facade.\n\nTo the right of the road, there is another building with a more traditional architectural style, featuring a prominent triangular pediment at the top. This building also has numerous windows and appears to be several stories tall. In front of this building, there is a parking lot filled with cars, indicating it could be a commercial or office area.\n\nOn the left side of the road, there are construction vehicles and equipment, including a crane and some trucks. This suggests that there might be ongoing construction work in the area. There are also orange traffic cones placed along the road, further indicating construction activity. A few pedestrians can be seen walking near the construction area.\n\nIn the distance, a bus is visible driving away from the camera, heading towards the horizon. The bus is white with some colored markings, typical of public transportation vehicles. There are also other vehicles parked along the side of the road, including a white car on the left side.\n\nThe sky above is mostly clear with a few scattered clouds, and the overall atmosphere seems calm and orderly. The road appears to be relatively empty, with only a few vehicles in motion, contributing to a sense of tranquility in the urban setting.\n</think>\n\n<answer>\nThe video depicts a daytime urban street scene in Corpus Christi, Texas. The road is marked with white dashed lines, separating lanes for traffic. On the left, a modern building with \"CORPUS CHRISTI\" signage stands prominently, while on the right, a traditional-style building with a triangular pediment and a parking lot filled with cars is visible. Construction activity is evident on the left side, with cranes, trucks, and orange traffic cones indicating ongoing work. A white bus drives away in the distance, and a few pedestrians walk near the construction zone. The sky is clear with minimal clouds, and the scene conveys a calm, orderly atmosphere with light traffic.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a scene on a city street during what appears to be daytime, given the bright lighting and clear visibility. The road is divided into multiple lanes with white dashed lines marking the boundaries. On the left side of the frame, there is a building with large windows and a sign that reads \"CORPUS CHRISTI,\" suggesting this might be in Corpus Christi, Texas. The building has a modern design with a light-colored facade.\n\nTo the right of the road, there is another building with a more traditional architectural style, featuring a prominent triangular pediment at the top. This building also has numerous windows and appears to be several stories tall. In front of this building, there is a parking lot filled with cars, indicating it could be a commercial or office area.\n\nOn the left side of the road, there are construction vehicles and equipment, including a crane and some trucks. This suggests that there might be ongoing construction work in the area. There are also orange traffic cones placed along the road, further indicating construction activity. A few pedestrians can be seen walking near the construction area.\n\nIn the distance, a bus is visible driving away from the camera, heading towards the horizon. The bus is white with some colored markings, typical of public transportation vehicles. There are also other vehicles parked along the side of the road, including a white car on the left side.\n\nThe sky above is mostly clear with a few scattered clouds, and the overall atmosphere seems calm and orderly. The road appears to be relatively empty, with only a few vehicles in motion, contributing to a sense of tranquility in the urban setting.\n</think>\n\n<answer>\nThe video depicts a daytime urban street scene in Corpus Christi, Texas. The road is marked with white dashed lines, separating lanes for traffic. On the left, a modern building with \"CORPUS CHRISTI\" signage stands prominently, while on the right, a traditional-style building with a triangular pediment and a parking lot filled with cars is visible. Construction activity is evident on the left side, with cranes, trucks, and orange traffic cones indicating ongoing work. A white bus drives away in the distance, and a few pedestrians walk near the construction zone. The sky is clear with minimal clouds, and the scene conveys a calm, orderly atmosphere with light traffic.\n</answer>"
+  }
+}

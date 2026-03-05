@@ -1,0 +1,34 @@
+{
+  "span_uuid": "b43f02b1-cc15-47ea-ae38-ed2d5850204e",
+  "clip_uuid": "b43f02b1-cc15-47ea-ae38-ed2d5850204e",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_005.mp4",
+  "clip_location": "clips/b43f02b1-cc15-47ea-ae38-ed2d5850204e.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a scene on a city street lined with multi-story brick buildings that have a classic architectural style, featuring large windows and ornate details. The street is relatively wide, with two lanes of traffic in each direction separated by a double yellow line. On both sides of the street, there are parked cars, some of which are white and others are darker in color. \n\nA few pedestrians can be seen walking along the sidewalks, some near the parked cars and others further down the street. The road appears to be clean and well-maintained, with clear lane markings. There are traffic cones placed on the right side of the street, possibly indicating some construction or maintenance work nearby.\n\nIn the distance, a tall building with a unique design stands out against the skyline, suggesting that this might be an urban area with a mix of older and newer architecture. The sky is overcast, giving the scene a slightly muted lighting, but it's not raining at the moment. The overall atmosphere seems calm and orderly, with no signs of heavy traffic or congestion.\n</think>\n\n<answer>\nThe video depicts a quiet urban street scene with a two-lane road flanked by multi-story brick buildings featuring classic architectural details. Several cars are parked along both sides of the street, including white and darker-colored vehicles. Pedestrians are visible on the sidewalks, some walking near parked cars while others are further down the street. Traffic cones are placed on the right side, possibly indicating minor construction or maintenance. In the distance, a distinctive tall building rises above the skyline. The overcast sky casts soft, diffused light over the scene, creating a calm and orderly atmosphere with minimal traffic activity.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a scene on a city street lined with multi-story brick buildings that have a classic architectural style, featuring large windows and ornate details. The street is relatively wide, with two lanes of traffic in each direction separated by a double yellow line. On both sides of the street, there are parked cars, some of which are white and others are darker in color. \n\nA few pedestrians can be seen walking along the sidewalks, some near the parked cars and others further down the street. The road appears to be clean and well-maintained, with clear lane markings. There are traffic cones placed on the right side of the street, possibly indicating some construction or maintenance work nearby.\n\nIn the distance, a tall building with a unique design stands out against the skyline, suggesting that this might be an urban area with a mix of older and newer architecture. The sky is overcast, giving the scene a slightly muted lighting, but it's not raining at the moment. The overall atmosphere seems calm and orderly, with no signs of heavy traffic or congestion.\n</think>\n\n<answer>\nThe video depicts a quiet urban street scene with a two-lane road flanked by multi-story brick buildings featuring classic architectural details. Several cars are parked along both sides of the street, including white and darker-colored vehicles. Pedestrians are visible on the sidewalks, some walking near parked cars while others are further down the street. Traffic cones are placed on the right side, possibly indicating minor construction or maintenance. In the distance, a distinctive tall building rises above the skyline. The overcast sky casts soft, diffused light over the scene, creating a calm and orderly atmosphere with minimal traffic activity.\n</answer>"
+  }
+}

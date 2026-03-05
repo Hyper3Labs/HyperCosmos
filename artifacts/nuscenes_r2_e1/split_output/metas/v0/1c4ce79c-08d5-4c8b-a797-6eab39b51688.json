@@ -1,0 +1,34 @@
+{
+  "span_uuid": "1c4ce79c-08d5-4c8b-a797-6eab39b51688",
+  "clip_uuid": "1c4ce79c-08d5-4c8b-a797-6eab39b51688",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_031.mp4",
+  "clip_location": "clips/1c4ce79c-08d5-4c8b-a797-6eab39b51688.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a scene on a wide, multi-lane road during what appears to be daytime with clear weather conditions. The road is marked with white dashed lines indicating separate lanes for traffic moving in both directions. On the left side of the road, there are several orange traffic cones placed along the edge, suggesting some form of construction or maintenance work nearby. A blue sign with a white \"P\" indicates a parking area just ahead.\n\nA black car is seen driving towards the camera in the left lane, approaching from a distance. As it gets closer, the car maintains a steady speed and stays within its lane. The driver seems focused on the road ahead. In the background, various buildings can be observed, including a large structure on the right side that appears to be a commercial or office building. Trees line the sidewalks, providing shade and greenery to the urban environment.\n\nThe sky is mostly clear with a few scattered clouds, indicating fair weather. There are no pedestrians visible on the sidewalks, and the overall traffic flow appears calm and orderly. The scene conveys a sense of routine urban activity with no immediate signs of congestion or emergencies.\n</think>\n\n<answer>\nThe video depicts a calm urban driving scene on a clear day. A black car is traveling in the left lane of a multi-lane road, maintaining a steady speed as it approaches the camera. The road is marked with white dashed lines, and orange traffic cones on the left suggest nearby construction or maintenance. A blue parking sign with a white \"P\" is visible, indicating an upcoming parking area. The surroundings include commercial buildings, trees lining the sidewalks, and a clear sky with minimal clouds. No pedestrians or other vehicles are present, and the traffic flow appears orderly and uneventful.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a scene on a wide, multi-lane road during what appears to be daytime with clear weather conditions. The road is marked with white dashed lines indicating separate lanes for traffic moving in both directions. On the left side of the road, there are several orange traffic cones placed along the edge, suggesting some form of construction or maintenance work nearby. A blue sign with a white \"P\" indicates a parking area just ahead.\n\nA black car is seen driving towards the camera in the left lane, approaching from a distance. As it gets closer, the car maintains a steady speed and stays within its lane. The driver seems focused on the road ahead. In the background, various buildings can be observed, including a large structure on the right side that appears to be a commercial or office building. Trees line the sidewalks, providing shade and greenery to the urban environment.\n\nThe sky is mostly clear with a few scattered clouds, indicating fair weather. There are no pedestrians visible on the sidewalks, and the overall traffic flow appears calm and orderly. The scene conveys a sense of routine urban activity with no immediate signs of congestion or emergencies.\n</think>\n\n<answer>\nThe video depicts a calm urban driving scene on a clear day. A black car is traveling in the left lane of a multi-lane road, maintaining a steady speed as it approaches the camera. The road is marked with white dashed lines, and orange traffic cones on the left suggest nearby construction or maintenance. A blue parking sign with a white \"P\" is visible, indicating an upcoming parking area. The surroundings include commercial buildings, trees lining the sidewalks, and a clear sky with minimal clouds. No pedestrians or other vehicles are present, and the traffic flow appears orderly and uneventful.\n</answer>"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "span_uuid": "edb5adf3-c6aa-4f82-ae8a-1c6c5bb37204",
+  "clip_uuid": "edb5adf3-c6aa-4f82-ae8a-1c6c5bb37204",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_013.mp4",
+  "clip_location": "clips/edb5adf3-c6aa-4f82-ae8a-1c6c5bb37204.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a street scene in an urban area, likely a city with a mix of residential and commercial buildings. The road is a two-lane street with yellow dividing lines, indicating it's designed for traffic moving in both directions. On the left side of the street, there are parked cars along the curb, and further down, a white van is parked near what appears to be a storefront or business entrance. A cyclist is seen riding on the left side of the road, moving away from the camera.\n\nOn the right side of the street, there are more parked cars lining the curb. The buildings on both sides of the street are multi-story structures made of brick, suggesting they might be older buildings, possibly converted into apartments or offices. The architecture has large windows, some of which are open, hinting at the possibility of businesses or residences inside.\n\nIn the distance, the street leads towards a cluster of taller buildings, indicating that this area might be transitioning into a more densely populated downtown or commercial district. The sky above is partly cloudy, allowing for some sunlight to filter through, casting soft shadows on the street and buildings. There are no pedestrians visible in the immediate vicinity of the camera, but the presence of the cyclist suggests that the area is not entirely devoid of activity.\n\nThe overall atmosphere of the video is calm and quiet, with no heavy traffic or congestion. The parked cars and the stationary van suggest that this might be a time of day when the area is less busy, perhaps early morning or late afternoon. The combination of parked vehicles, the cyclist, and the architectural style gives the impression of a typical day in a city neighborhood.\n</think>\n\n<answer>\nThe video depicts a quiet urban street scene with two lanes divided by yellow lines. On the left side, a cyclist rides away from the camera, while parked cars line the curb. A white van is parked near a storefront further down the street. The right side features more parked vehicles along the curb, with multi-story brick buildings flanking both sides. These buildings have large windows, some open, suggesting mixed-use spaces. In the distance, taller buildings emerge, indicating a denser urban area ahead. The sky is partly cloudy, casting soft light and shadows. No pedestrians are visible, but the scene conveys a calm, low-traffic moment in a city neighborhood, likely during a less busy time of day.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a street scene in an urban area, likely a city with a mix of residential and commercial buildings. The road is a two-lane street with yellow dividing lines, indicating it's designed for traffic moving in both directions. On the left side of the street, there are parked cars along the curb, and further down, a white van is parked near what appears to be a storefront or business entrance. A cyclist is seen riding on the left side of the road, moving away from the camera.\n\nOn the right side of the street, there are more parked cars lining the curb. The buildings on both sides of the street are multi-story structures made of brick, suggesting they might be older buildings, possibly converted into apartments or offices. The architecture has large windows, some of which are open, hinting at the possibility of businesses or residences inside.\n\nIn the distance, the street leads towards a cluster of taller buildings, indicating that this area might be transitioning into a more densely populated downtown or commercial district. The sky above is partly cloudy, allowing for some sunlight to filter through, casting soft shadows on the street and buildings. There are no pedestrians visible in the immediate vicinity of the camera, but the presence of the cyclist suggests that the area is not entirely devoid of activity.\n\nThe overall atmosphere of the video is calm and quiet, with no heavy traffic or congestion. The parked cars and the stationary van suggest that this might be a time of day when the area is less busy, perhaps early morning or late afternoon. The combination of parked vehicles, the cyclist, and the architectural style gives the impression of a typical day in a city neighborhood.\n</think>\n\n<answer>\nThe video depicts a quiet urban street scene with two lanes divided by yellow lines. On the left side, a cyclist rides away from the camera, while parked cars line the curb. A white van is parked near a storefront further down the street. The right side features more parked vehicles along the curb, with multi-story brick buildings flanking both sides. These buildings have large windows, some open, suggesting mixed-use spaces. In the distance, taller buildings emerge, indicating a denser urban area ahead. The sky is partly cloudy, casting soft light and shadows. No pedestrians are visible, but the scene conveys a calm, low-traffic moment in a city neighborhood, likely during a less busy time of day.\n</answer>"
+  }
+}

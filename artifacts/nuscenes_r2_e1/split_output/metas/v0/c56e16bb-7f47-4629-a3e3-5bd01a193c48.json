@@ -1,0 +1,34 @@
+{
+  "span_uuid": "c56e16bb-7f47-4629-a3e3-5bd01a193c48",
+  "clip_uuid": "c56e16bb-7f47-4629-a3e3-5bd01a193c48",
+  "source_video": "/sc/home/matin.mahmood/cosmos_real_pipeline/raw_videos/clip_003.mp4",
+  "clip_location": "clips/c56e16bb-7f47-4629-a3e3-5bd01a193c48.mp4",
+  "duration_span": [
+    0.0,
+    2.0
+  ],
+  "span": [
+    0.0,
+    2.0
+  ],
+  "dimensions": [
+    640,
+    360
+  ],
+  "framerate": 10.0,
+  "num_frames": 20,
+  "aesthetic_score": null,
+  "motion_score": null,
+  "windows": [
+    {
+      "start_frame": 0,
+      "end_frame": 20,
+      "cosmos_r2_caption": "<think>\nOkay, let's see. The video captures a bustling urban street scene, likely in a historic district given the architecture of the buildings lining both sides of the road. The buildings are primarily constructed from brick, featuring large windows and ornate facades that suggest they may be older structures repurposed for modern use. Some of the buildings have signs indicating businesses or establishments within them.\n\nThe road itself is a two-lane street with a yellow dividing line in the center, indicating traffic flow in opposite directions. There are several cars visible on the road, some moving towards the camera and others away from it. The vehicles vary in size and color, adding to the dynamic nature of the scene. A few pedestrians can be seen walking along the sidewalks, some crossing the street at designated crosswalks. The presence of these pedestrians suggests a lively and active environment.\n\nOn the right side of the street, there is a bus lane marked by white lines and a \"BUS\" sign painted on the pavement. This indicates that the area is served by public transportation, which is an important aspect of urban infrastructure. The traffic lights above the intersection are visible, with one showing a green light, signaling vehicles to proceed. The sky above is partly cloudy, allowing for natural daylight that illuminates the scene clearly.\n\nOverall, the video portrays a typical day in a busy city street, with a mix of vehicular and pedestrian activity, historical architecture, and modern urban elements such as traffic signals and bus lanes. The atmosphere is one of movement and life, characteristic of a thriving urban environment.\n</think>\n\n<answer>\nThe video captures a bustling urban street scene in a historic district, characterized by brick buildings with large windows and ornate facades. The two-lane road has a yellow center line, with cars moving in both directions and pedestrians crossing at designated crosswalks. A bus lane on the right side is marked by white lines and a \"BUS\" sign. Traffic lights hang overhead, with one showing green. The atmosphere is lively, blending historical architecture with modern urban elements like public transit and active pedestrian and vehicular traffic under a partly cloudy sky.\n</answer>"
+    }
+  ],
+  "has_caption": true,
+  "valid": true,
+  "captions": {
+    "cosmos_r2": "<think>\nOkay, let's see. The video captures a bustling urban street scene, likely in a historic district given the architecture of the buildings lining both sides of the road. The buildings are primarily constructed from brick, featuring large windows and ornate facades that suggest they may be older structures repurposed for modern use. Some of the buildings have signs indicating businesses or establishments within them.\n\nThe road itself is a two-lane street with a yellow dividing line in the center, indicating traffic flow in opposite directions. There are several cars visible on the road, some moving towards the camera and others away from it. The vehicles vary in size and color, adding to the dynamic nature of the scene. A few pedestrians can be seen walking along the sidewalks, some crossing the street at designated crosswalks. The presence of these pedestrians suggests a lively and active environment.\n\nOn the right side of the street, there is a bus lane marked by white lines and a \"BUS\" sign painted on the pavement. This indicates that the area is served by public transportation, which is an important aspect of urban infrastructure. The traffic lights above the intersection are visible, with one showing a green light, signaling vehicles to proceed. The sky above is partly cloudy, allowing for natural daylight that illuminates the scene clearly.\n\nOverall, the video portrays a typical day in a busy city street, with a mix of vehicular and pedestrian activity, historical architecture, and modern urban elements such as traffic signals and bus lanes. The atmosphere is one of movement and life, characteristic of a thriving urban environment.\n</think>\n\n<answer>\nThe video captures a bustling urban street scene in a historic district, characterized by brick buildings with large windows and ornate facades. The two-lane road has a yellow center line, with cars moving in both directions and pedestrians crossing at designated crosswalks. A bus lane on the right side is marked by white lines and a \"BUS\" sign. Traffic lights hang overhead, with one showing green. The atmosphere is lively, blending historical architecture with modern urban elements like public transit and active pedestrian and vehicular traffic under a partly cloudy sky.\n</answer>"
+  }
+}
