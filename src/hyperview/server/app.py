@@ -2,8 +2,11 @@
 
 import base64
 import os
+import re
+import shlex
+import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -19,6 +22,27 @@ from hyperview.core.selection import points_in_polygon
 # Global dataset reference (set by launch())
 _current_dataset: Dataset | None = None
 _current_session_id: str | None = None
+
+COSMOS_CURATE_CAPTION_CHOICES = [
+    "cosmos_r1",
+    "cosmos_r2",
+    "gemini",
+    "nemotron",
+    "phi4",
+    "qwen",
+    "qwen3_vl_30b",
+    "qwen3_vl_30b_fp8",
+    "qwen3_vl_235b",
+    "qwen3_vl_235b_fp8",
+]
+COSMOS_CURATE_EMBEDDING_CHOICES = [
+    "cosmos-embed1-224p",
+    "cosmos-embed1-336p",
+    "cosmos-embed1-448p",
+    "internvideo2",
+]
+COSMOS_CURATE_SPLITTING_CHOICES = ["fixed-stride", "transnetv2"]
+COSMOS_CURATE_FILTER_CHOICES = ["disable", "enable", "score-only"]
 
 
 def _dataset_from_env() -> Dataset | None:
@@ -67,6 +91,56 @@ class SampleTagMutationRequest(BaseModel):
     sample_ids: list[str]
     add_tags: list[str] = Field(default_factory=list)
     remove_tags: list[str] = Field(default_factory=list)
+
+
+class CosmosCurateSubmitRequest(BaseModel):
+    """Request model for submitting Cosmos-Curate split+dedup jobs."""
+
+    raw_videos_dir: str = "/config/cookoff/raw_videos/"
+    split_output_dir: str = "/config/cookoff/split_output/"
+    dedup_output_dir: str = "/config/cookoff/dedup_output/"
+    captioning_algorithm: Literal[
+        "cosmos_r1",
+        "cosmos_r2",
+        "gemini",
+        "nemotron",
+        "phi4",
+        "qwen",
+        "qwen3_vl_30b",
+        "qwen3_vl_30b_fp8",
+        "qwen3_vl_235b",
+        "qwen3_vl_235b_fp8",
+    ] = "cosmos_r2"
+    embedding_algorithm: Literal[
+        "cosmos-embed1-224p",
+        "cosmos-embed1-336p",
+        "cosmos-embed1-448p",
+        "internvideo2",
+    ] = "cosmos-embed1-448p"
+    splitting_algorithm: Literal["fixed-stride", "transnetv2"] = "transnetv2"
+    split_limit: int = Field(default=0, ge=0)
+    dedup_eps: float = Field(default=0.01, gt=0.0)
+    dedup_clusters: int = Field(default=64, ge=1)
+    transnetv2_threshold: float = Field(default=0.4, ge=0.0)
+    transnetv2_min_length_s: float = Field(default=2.0, ge=0.0)
+    transnetv2_max_length_s: float = Field(default=60.0, ge=0.0)
+    motion_filter: Literal["disable", "enable", "score-only"] = "disable"
+    qwen_filter: Literal["disable", "enable", "score-only"] = "disable"
+    captioning_max_output_tokens: int = Field(default=512, ge=1)
+    generate_previews: bool = True
+    split_extra_args: str | None = None
+    dedup_extra_args: str | None = None
+    dry_run: bool = False
+
+
+class CosmosCurateSubmitResponse(BaseModel):
+    """Response model for Cosmos-Curate split+dedup submission."""
+
+    submitted: bool
+    dry_run: bool
+    job_id: str | None
+    command_preview: str
+    output: str
 
 
 class SampleResponse(BaseModel):
@@ -150,23 +224,63 @@ def _extract_caption_sections(caption_text: str | None) -> tuple[str | None, str
     if not caption_text:
         return None, None
 
+    text = caption_text.strip()
+    if not text:
+        return None, None
+
+    lowered = text.lower()
+
     reasoning: str | None = None
     answer: str | None = None
 
-    think_start = caption_text.find("<think>")
-    think_end = caption_text.find("</think>")
-    if think_start != -1 and think_end != -1 and think_end > think_start:
-        reasoning = caption_text[think_start + len("<think>") : think_end].strip() or None
+    think_start = lowered.find("<think>")
+    think_end = lowered.find("</think>")
+    answer_start = lowered.find("<answer>")
+    answer_end = lowered.find("</answer>")
 
-    answer_start = caption_text.find("<answer>")
-    answer_end = caption_text.find("</answer>")
-    if answer_start != -1 and answer_end != -1 and answer_end > answer_start:
-        answer = caption_text[answer_start + len("<answer>") : answer_end].strip() or None
+    if think_start != -1:
+        section_start = think_start + len("<think>")
+        section_end_candidates = [
+            idx
+            for idx in (think_end, answer_start)
+            if idx != -1 and idx > section_start
+        ]
+        section_end = min(section_end_candidates) if section_end_candidates else len(text)
+        reasoning = text[section_start:section_end].strip() or None
+
+    if answer_start != -1:
+        section_start = answer_start + len("<answer>")
+        section_end = answer_end if answer_end != -1 and answer_end > section_start else len(text)
+        answer = text[section_start:section_end].strip() or None
 
     if answer is None:
-        answer = caption_text.strip() or None
+        cleaned = text
+
+        # If we have a think section but no parsable answer section, remove it first.
+        if think_start != -1:
+            if think_end != -1 and think_end > think_start:
+                cleaned = cleaned[:think_start] + cleaned[think_end + len("</think>") :]
+            elif answer_start != -1 and answer_start > think_start:
+                cleaned = cleaned[:think_start] + cleaned[answer_start:]
+            else:
+                cleaned = cleaned[:think_start]
+
+        cleaned = re.sub(r"</?\\s*(think|answer)\\s*>", " ", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\\s+", " ", cleaned).strip()
+        answer = cleaned or text
 
     return reasoning, answer
+
+
+def _contains_caption_section_tags(text: str | None) -> bool:
+    return bool(text and re.search(r"</?\\s*(think|answer)\\s*>", text, flags=re.IGNORECASE))
+
+
+def _strip_caption_section_tags(text: str | None) -> str | None:
+    if not text:
+        return None
+    cleaned = re.sub(r"</?\\s*(think|answer)\\s*>", "", text, flags=re.IGNORECASE).strip()
+    return cleaned or None
 
 
 def _resolve_video_file(sample: Any) -> Path | None:
@@ -181,10 +295,30 @@ def _resolve_video_file(sample: Any) -> Path | None:
     if isinstance(sample.filepath, str) and sample.filepath.lower().endswith(".mp4"):
         candidate_paths.append(sample.filepath)
 
+    preview_root: Path | None = None
+    preview_path = metadata.get("preview_path")
+    if isinstance(preview_path, str) and preview_path.strip():
+        preview_candidate = Path(preview_path.strip()).expanduser()
+        if preview_candidate.parent.name == "previews":
+            preview_root = preview_candidate.parent.parent
+        else:
+            preview_root = preview_candidate.parent
+
+    tried: set[str] = set()
+
     for candidate in candidate_paths:
         path = Path(candidate).expanduser()
-        if path.exists() and path.is_file():
-            return path.resolve()
+        paths_to_try = [path]
+        if not path.is_absolute() and preview_root is not None:
+            paths_to_try.append(preview_root / path)
+
+        for resolved_candidate in paths_to_try:
+            key = str(resolved_candidate)
+            if key in tried:
+                continue
+            tried.add(key)
+            if resolved_candidate.exists() and resolved_candidate.is_file():
+                return resolved_candidate.resolve()
 
     return None
 
@@ -350,6 +484,84 @@ def _matches_curation_filter(sample: Any, request: CurationFilterRequest) -> boo
             return False
 
     return True
+
+
+def _repo_root_dir() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _cosmos_curate_slurm_script_path() -> Path:
+    return _repo_root_dir() / "scripts" / "run_cosmos_curate_slurm.sh"
+
+
+def _normalize_extra_args(raw_args: str | None) -> str:
+    if raw_args is None:
+        return ""
+    cleaned = " ".join(raw_args.strip().split())
+    return cleaned
+
+
+def _build_cosmos_curate_pipeline_command_preview(request: CosmosCurateSubmitRequest) -> str:
+    split_cmd_parts: list[str] = [
+        "python -m cosmos_curate.pipelines.video.run_pipeline split",
+        f"--input-video-path {shlex.quote(request.raw_videos_dir)}",
+        f"--output-clip-path {shlex.quote(request.split_output_dir)}",
+        f"--captioning-algorithm {shlex.quote(request.captioning_algorithm)}",
+        f"--embedding-algorithm {shlex.quote(request.embedding_algorithm)}",
+        f"--splitting-algorithm {shlex.quote(request.splitting_algorithm)}",
+        f"--transnetv2-threshold {request.transnetv2_threshold}",
+        f"--transnetv2-min-length-s {request.transnetv2_min_length_s}",
+        f"--transnetv2-max-length-s {request.transnetv2_max_length_s}",
+        f"--motion-filter {shlex.quote(request.motion_filter)}",
+        f"--qwen-filter {shlex.quote(request.qwen_filter)}",
+        f"--captioning-max-output-tokens {request.captioning_max_output_tokens}",
+    ]
+
+    if request.generate_previews:
+        split_cmd_parts.append("--generate-previews")
+    if request.split_limit > 0:
+        split_cmd_parts.append(f"--limit {request.split_limit}")
+
+    split_extra_args = _normalize_extra_args(request.split_extra_args)
+    if split_extra_args:
+        split_cmd_parts.append(split_extra_args)
+
+    dedup_cmd_parts: list[str] = [
+        "python -m cosmos_curate.pipelines.video.run_pipeline dedup",
+        f"--input-embeddings-path {shlex.quote(request.split_output_dir)}",
+        f"--output-path {shlex.quote(request.dedup_output_dir)}",
+        f"--n-clusters {request.dedup_clusters}",
+        f"--eps-to-extract {request.dedup_eps}",
+    ]
+
+    dedup_extra_args = _normalize_extra_args(request.dedup_extra_args)
+    if dedup_extra_args:
+        dedup_cmd_parts.append(dedup_extra_args)
+
+    return f"{' '.join(split_cmd_parts)} && {' '.join(dedup_cmd_parts)}"
+
+
+def _build_cosmos_curate_env(request: CosmosCurateSubmitRequest) -> dict[str, str]:
+    return {
+        "RAW_VIDEOS_DIR": request.raw_videos_dir,
+        "SPLIT_OUTPUT_DIR": request.split_output_dir,
+        "DEDUP_OUTPUT_DIR": request.dedup_output_dir,
+        "CAPTIONING_ALGORITHM": request.captioning_algorithm,
+        "EMBEDDING_ALGORITHM": request.embedding_algorithm,
+        "SPLITTING_ALGORITHM": request.splitting_algorithm,
+        "SPLIT_LIMIT": str(request.split_limit),
+        "DEDUP_EPS": str(request.dedup_eps),
+        "DEDUP_CLUSTERS": str(request.dedup_clusters),
+        "TRANSNETV2_THRESHOLD": str(request.transnetv2_threshold),
+        "TRANSNETV2_MIN_LENGTH_S": str(request.transnetv2_min_length_s),
+        "TRANSNETV2_MAX_LENGTH_S": str(request.transnetv2_max_length_s),
+        "MOTION_FILTER": request.motion_filter,
+        "QWEN_FILTER": request.qwen_filter,
+        "CAPTIONING_MAX_OUTPUT_TOKENS": str(request.captioning_max_output_tokens),
+        "GENERATE_PREVIEWS": "1" if request.generate_previews else "0",
+        "SPLIT_EXTRA_ARGS": _normalize_extra_args(request.split_extra_args),
+        "DEDUP_EXTRA_ARGS": _normalize_extra_args(request.dedup_extra_args),
+    }
 
 
 def create_app(dataset: Dataset | None = None, session_id: str | None = None) -> FastAPI:
@@ -694,10 +906,19 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
         reasoning = metadata.get("caption_reasoning") if isinstance(metadata.get("caption_reasoning"), str) else None
         answer = metadata.get("caption_answer") if isinstance(metadata.get("caption_answer"), str) else None
 
-        if answer is None and raw_caption_str:
+        if raw_caption_str:
             parsed_reasoning, parsed_answer = _extract_caption_sections(raw_caption_str)
             reasoning = reasoning or parsed_reasoning
-            answer = parsed_answer
+
+            # Legacy persisted datasets may already have caption_answer with raw tags.
+            if answer is None or _contains_caption_section_tags(answer):
+                answer = parsed_answer or _strip_caption_section_tags(answer)
+
+        if reasoning and _contains_caption_section_tags(reasoning):
+            reasoning = _strip_caption_section_tags(reasoning)
+
+        if answer and _contains_caption_section_tags(answer):
+            answer = _strip_caption_section_tags(answer)
 
         car_track_id = _metadata_text(metadata, "car_track_id")
         car_track_step = _metadata_int(metadata, "car_track_step")
@@ -840,6 +1061,115 @@ def create_app(dataset: Dataset | None = None, session_id: str | None = None) ->
             "tag_counts": ds.count_sample_tags(),
             "tagged_samples": tagged_samples,
         }
+
+    @app.get("/api/cosmos-curate/options")
+    async def get_cosmos_curate_options():
+        """Return Cosmos-Curate parameter metadata used by the UI panel."""
+        return {
+            "script_available": _cosmos_curate_slurm_script_path().exists(),
+            "defaults": {
+                "raw_videos_dir": "/config/cookoff/raw_videos/",
+                "split_output_dir": "/config/cookoff/split_output/",
+                "dedup_output_dir": "/config/cookoff/dedup_output/",
+                "captioning_algorithm": "cosmos_r2",
+                "embedding_algorithm": "cosmos-embed1-448p",
+                "splitting_algorithm": "transnetv2",
+                "split_limit": 0,
+                "dedup_eps": 0.01,
+                "dedup_clusters": 64,
+                "transnetv2_threshold": 0.4,
+                "transnetv2_min_length_s": 2.0,
+                "transnetv2_max_length_s": 60.0,
+                "motion_filter": "disable",
+                "qwen_filter": "disable",
+                "captioning_max_output_tokens": 512,
+                "generate_previews": True,
+                "split_extra_args": "",
+                "dedup_extra_args": "",
+            },
+            "choices": {
+                "captioning_algorithm": COSMOS_CURATE_CAPTION_CHOICES,
+                "embedding_algorithm": COSMOS_CURATE_EMBEDDING_CHOICES,
+                "splitting_algorithm": COSMOS_CURATE_SPLITTING_CHOICES,
+                "motion_filter": COSMOS_CURATE_FILTER_CHOICES,
+                "qwen_filter": COSMOS_CURATE_FILTER_CHOICES,
+            },
+            "recommended_for_nuscenes": {
+                "captioning_algorithm": "cosmos_r2",
+                "embedding_algorithm": "cosmos-embed1-448p",
+                "splitting_algorithm": "transnetv2",
+                "dedup_eps": 0.01,
+                "dedup_clusters": 64,
+            },
+        }
+
+    @app.post("/api/cosmos-curate/submit", response_model=CosmosCurateSubmitResponse)
+    async def post_cosmos_curate_submit(request: CosmosCurateSubmitRequest):
+        """Submit Cosmos-Curate split+dedup through the local SLURM helper script."""
+        script_path = _cosmos_curate_slurm_script_path()
+        if not script_path.exists():
+            raise HTTPException(
+                status_code=500,
+                detail=f"Cosmos-Curate SLURM helper script not found: {script_path}",
+            )
+
+        command_preview = _build_cosmos_curate_pipeline_command_preview(request)
+        if request.dry_run:
+            return CosmosCurateSubmitResponse(
+                submitted=False,
+                dry_run=True,
+                job_id=None,
+                command_preview=command_preview,
+                output="Dry run only. No SLURM job submitted.",
+            )
+
+        env = os.environ.copy()
+        env.update(_build_cosmos_curate_env(request))
+
+        try:
+            completed = subprocess.run(
+                ["bash", str(script_path)],
+                cwd=str(_repo_root_dir()),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=900,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            timed_out_output = ((exc.stdout or "") + "\n" + (exc.stderr or "")).strip()
+            raise HTTPException(
+                status_code=504,
+                detail={
+                    "message": "Cosmos-Curate SLURM submission timed out",
+                    "command_preview": command_preview,
+                    "output": timed_out_output[-12000:],
+                },
+            )
+
+        output = "\n".join(part for part in (completed.stdout, completed.stderr) if part).strip()
+        output_tail = output[-12000:]
+        job_match = re.search(r"Submitted SLURM job:\s*(\d+)", output)
+        job_id = job_match.group(1) if job_match else None
+
+        if completed.returncode != 0:
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "message": "Cosmos-Curate SLURM submission failed",
+                    "exit_code": completed.returncode,
+                    "command_preview": command_preview,
+                    "output": output_tail,
+                },
+            )
+
+        return CosmosCurateSubmitResponse(
+            submitted=True,
+            dry_run=False,
+            job_id=job_id,
+            command_preview=command_preview,
+            output=output_tail,
+        )
 
     @app.post("/api/curation/filter")
     async def post_curation_filter(request: CurationFilterRequest, ds: Dataset = Depends(get_dataset)):
