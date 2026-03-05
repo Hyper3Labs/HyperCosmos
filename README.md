@@ -1,4 +1,4 @@
-# HyperView × Cosmos (nuScenes)
+# HyperCosmos × Cosmos (nuScenes)
 
 Interactive dataset curation for nuScenes using Cosmos Reason 2, Cosmos Curate, and Cosmos-Embed.
 
@@ -10,8 +10,8 @@ Use this path for the default local run.
 1. Clone and enter the repo.
 
 ```bash
-git clone https://github.com/Hyper3Labs/nvidia-hyper.git
-cd nvidia-hyper
+git clone https://github.com/Hyper3Labs/HyperCosmos.git
+cd HyperCosmos
 ```
 
 2. Install dependencies.

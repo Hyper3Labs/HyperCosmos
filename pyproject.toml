@@ -55,10 +55,10 @@ ml = [
 hyperview = "hyperview.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Hyper3Labs/HyperView"
-Documentation = "https://github.com/Hyper3Labs/HyperView#readme"
-Repository = "https://github.com/Hyper3Labs/HyperView"
-Issues = "https://github.com/Hyper3Labs/HyperView/issues"
+Homepage = "https://github.com/Hyper3Labs/HyperCosmos"
+Documentation = "https://github.com/Hyper3Labs/HyperCosmos#readme"
+Repository = "https://github.com/Hyper3Labs/HyperCosmos"
+Issues = "https://github.com/Hyper3Labs/HyperCosmos/issues"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
